@@ -7,6 +7,8 @@ var logger = require('morgan');
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var adminRouter = require('./routes/admin');
+var candidateRouter = require('./routes/candidate');
+var recuiterRouter = require('./routes/recuiter');
 
 var app = express();
 
@@ -24,6 +26,8 @@ app.use(express.static('public'));
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/admin', adminRouter);
+app.use('/candidate', candidateRouter);
+app.use('/recuiter', recuiterRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
