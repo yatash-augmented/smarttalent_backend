@@ -27,5 +27,21 @@ router.post('/login', function(req, res, next) {
     
     
   });
+  router.get('/dashboard', function(req, res, next) {
+    // console.log('req body',req.body.first);
+     var sql = "Select * from candidate";
+    //  var sql = "SELECT * FROM candidate";
+    con.query(sql, function (err, result) {
+        if (err) throw err;
+        console.log("Result: " + JSON.stringify(result));
+        // if (result.length > 0){
+            res.render('admindashboard', { title: result });
+        // }else{
+        //     res.render('index', { title: 'Express ashish' });
+        // }
+      });
+    
+    
+  });
 
 module.exports = router;
