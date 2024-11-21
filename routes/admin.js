@@ -1,10 +1,12 @@
 var express = require('express');
 var router = express.Router();
-var con = require('../db_connection')
+var con = require('../db_connection');
+const  verifyEmail  = require('../constant/sendotp');
 
 /* GET home page. */
 router.get('/', function (req, res, next) {
-  res.render('index');
+  verifyEmail('ak316019@gmail.com',res,1234)
+  // res.render('index');
 });
 const auth = () => {
 
@@ -20,7 +22,7 @@ router.post('/login', function (req, res, next) {
     if (result.length > 0) {
       res.render('dashboard');
     } else {
-      res.render('index', { title: 'wrong credential' });
+      res.render('index', { title: 'Please enter correct credentials.' });
       // res.send('admin')
     }
   });

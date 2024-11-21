@@ -4,7 +4,7 @@ let connection = mysql.createConnection({
     host     : 'localhost',
     user     : 'root',
     password : 'root@123',
-    database : 'smart',
+    database : 'smarttalent',
 });
 
 connection.connect(function(err) {
