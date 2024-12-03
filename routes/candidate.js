@@ -235,8 +235,26 @@ router.post('/createprofile', function (req, res, next) {
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
                         }
                     })
+                } else if (req.body.stage == 'experience') {
+                    const sql3 = `UPDATE candidatedata SET experience = '${experience}',stage = '${req.body.stage}' WHERE email = ?`;
+                    con.query(sql3, [req.body.email], function (err, result) {
+                        if (err) {
+                            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                        } else {
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
+                        }
+                    })
+                } else if (req.body.stage == 'degree') {
+                    const sql3 = `UPDATE candidatedata SET degree = '${degree}',stage = '${req.body.stage}' WHERE email = ?`;
+                    con.query(sql3, [req.body.email], function (err, result) {
+                        if (err) {
+                            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                        } else {
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
+                        }
+                    })
                 } else if (req.body.stage == 'updated') {
-                    const sql3 = `UPDATE candidatedata SET availabledate = '${availabledate}', position = '${position}',sector = '${sector}',location = '${location}',workmode = '${workmode}',stage = '${req.body.stage}', selectedskill = '${selectedskill}',stage = '${req.body.stage}' WHERE email = ?`;
+                    const sql3 = `UPDATE candidatedata SET availabledate = '${availabledate}', position = '${position}',sector = '${sector}',location = '${location}',workmode = '${workmode}', selectedskill = '${selectedskill}', experience = '${experience}', degree = '${degree}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
@@ -247,7 +265,7 @@ router.post('/createprofile', function (req, res, next) {
                 }
             } else {
                 console.log('createprofile :2 ');
-                var sql = `INSERT INTO candidatedata (email,availabledate, position, sector, location, workmode, selectedskill, stage ) VALUES ('${req.body.email}','${availabledate}','${position}', '${sector}', '${location}', '${workmode}', '${selectedskill}', '${req.body.stage}')`;
+                var sql = `INSERT INTO candidatedata (email,availabledate, position, sector, location, workmode, selectedskill, experience, degree stage ) VALUES ('${req.body.email}','${availabledate}','${position}', '${sector}', '${location}', '${workmode}', '${selectedskill}', '${experience}', '${degree}', '${req.body.stage}')`;
 
                 con.query(sql, async function (err, result) {
                     if (err) {
