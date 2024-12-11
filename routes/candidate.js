@@ -7,8 +7,8 @@ const verifyEmail = require('../constant/sendotp');
 
 /* POST candidate Register. */
 router.post('/registration', function (req, res, next) {
-    var loginsqlquery = "Select * from candidate where mobile = ?";
-    con.query(loginsqlquery, [req.body.mobile], function (err, loginresult) {
+    var loginsqlquery = `Select * from candidate where mobile ='${req.body.mobile}'`;
+    con.execute(loginsqlquery, function (err, loginresult) {
         if (err) {
             res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
         } else {
@@ -16,8 +16,8 @@ router.post('/registration', function (req, res, next) {
                 insertcandidate(req, res)
             } else if (loginresult[0].otpstatus == 'false') {
 
-                var deletequery = "DELETE FROM candidate WHERE mobile = ?"
-                con.query(deletequery, [req.body.mobile], function (err2, deleteresult) {
+                var deletequery = `DELETE FROM candidate WHERE mobile ='${req.body.mobile}'`
+                con.execute(deletequery, function (err2, deleteresult) {
                     if (err2) {
                         res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
                     } else {

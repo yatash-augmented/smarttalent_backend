@@ -14,9 +14,9 @@ const auth = () => {
 
 router.post('/login', function (req, res, next) {
   console.log('req body', req.body.first);
-  var sql = "Select * from admin where username = ? and password = ?";
+  var sql = `Select * from admin where username='${req.body.first}' and password ='${req.body.password}'`;
   //  var sql = "SELECT * FROM candidate";
-  con.query(sql, [req.body.first, req.body.password], function (err, result) {
+  con.execute(sql, function (err, result) {
     if (err) throw err;
     console.log("Result: " + JSON.stringify(result));
     if (result.length > 0) {
@@ -37,11 +37,11 @@ router.get('/dashboard', function (req, res, next) {
   var sql2 = "Select * from recuiter";
   var candidate = []
   var recuiter = []
-  con.query(sql, function (err, result) {
+  con.execute(sql, function (err, result) {
     if (err) throw err;
     console.log("candidate Result: " + JSON.stringify(result));
     candidate = result
-    con.query(sql2, function (err, result1) {
+    con.execute(sql2, function (err, result1) {
       if (err) throw err;
       console.log("recuiter Result: " + JSON.stringify(result1));
       recuiter = result1
