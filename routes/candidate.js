@@ -21,7 +21,7 @@ const upload = multer({ storage: storage })
 /* POST candidate Register. */
 router.post('/registration', function (req, res, next) {
     var loginsqlquery = `Select * from candidate where mobile ='${req.body.mobile}'`;
-    con.execute(loginsqlquery, function (err, loginresult) {
+    con.query(loginsqlquery,null, function (err, loginresult) {
         if (err) {
             res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
         } else {
@@ -30,7 +30,7 @@ router.post('/registration', function (req, res, next) {
             } else if (loginresult[0].otpstatus == 'false') {
 
                 var deletequery = `DELETE FROM candidate WHERE mobile ='${req.body.mobile}'`
-                con.execute(deletequery, function (err2, deleteresult) {
+                con.query(deletequery,null, function (err2, deleteresult) {
                     if (err2) {
                         res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
                     } else {
@@ -51,7 +51,7 @@ router.post('/registration', function (req, res, next) {
 function insertcandidate(req, res) {
     var sql = `INSERT INTO candidate (firstname, lastname, email, mobile, password,otpstatus) VALUES ('${req.body.firstname}','${req.body.lastname}', '${req.body.email}', '${req.body.mobile}', '${req.body.password}','false')`;
 
-    con.query(sql, async function (err, result) {
+    con.query(sql,null, async function (err, result) {
         // if (err) throw err;
         if (err) {
             if (err.errno == 1062) {
@@ -73,7 +73,7 @@ function otpsentfunction(email, res) {
         if (err2) {
             res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
         } else {
-            con.query(sql2, async function (err, result) {
+            con.query(sql2,null, async function (err, result) {
                 if (err) {
                     res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
                 } else {
@@ -282,7 +282,7 @@ router.post('/createprofile', function (req, res, next) {
                 // console.log('createprofile :2 ');
                 var sql = `INSERT INTO candidatedata (email,availabledate, position, sector, location, workmode, selectedskill, experience, degree, stage ) VALUES ('${req.body.email}','${availabledate}','${position}', '${sector}', '${location}', '${workmode}', '${selectedskill}', '${experience}', '${degree}', '${req.body.stage}')`;
 
-                con.query(sql, async function (err, result) {
+                con.query(sql,null, async function (err, result) {
                     if (err) {
 
                         res.status(400).json({ success: true, message: 'This email are already registered. Please log in.' });
