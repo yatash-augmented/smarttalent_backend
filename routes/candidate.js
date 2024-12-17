@@ -3,6 +3,19 @@ var router = express.Router();
 const nodemailer = require('nodemailer');
 var con = require('../db_connection')
 const verifyEmail = require('../constant/sendotp');
+const multer = require('multer')
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        return cb(null, './uploads')
+    },
+    filename: function (req, file, cb) {
+        return cb(null, `${Date.now()}-${file.originalname}`)
+        // const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
+        // cb(null, file.fieldname + '-' + uniqueSuffix)
+    }
+})
+const upload = multer({ storage: storage })
 /* GET home page. */
 
 /* POST candidate Register. */
@@ -77,8 +90,8 @@ router.post('/validateotp', function (req, res, next) {
 
     var sql = "Select * from otp_user where email = ?";
     con.query(sql, [req.body.email], function (err, result) {
-        console.log("Result: " + JSON.stringify(result));
-        console.log("Result: " + JSON.stringify(result[0].otp));
+        // console.log("Result: " + JSON.stringify(result));
+        // console.log("Result: " + JSON.stringify(result[0].otp));
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else if (result.length > 0) {
@@ -128,7 +141,7 @@ router.post('/login', function (req, res, next) {
     // con.query(sql, [req.body.email, req.body.password], function (err, result) {
     var sql = "Select * from candidate where email = ?";
     con.query(sql, [req.body.email], function (err, result) {
-        console.log("Result: " + JSON.stringify(result));
+        // console.log("Result: " + JSON.stringify(result));
         if (err) throw err;
 
         if (result.length > 0) {
@@ -158,7 +171,7 @@ router.post('/resendotp', function (req, res, next) {
     var sql = "Select * from candidate where email = ?";
     con.query(sql, [req.body.email], function (err, result) {
         if (err) throw err;
-        console.log("Result: " + JSON.stringify(result));
+        // console.log("Result: " + JSON.stringify(result));
         if (result.length > 0) {
             if (result[0].otpstatus == 'true') {
                 otpsentfunction(req.body.email, res)
@@ -198,6 +211,8 @@ router.post('/createprofile', function (req, res, next) {
     var location = JSON.stringify(req.body.location)
     var workmode = JSON.stringify(req.body.workmode)
     var selectedskill = JSON.stringify(req.body.selectedskill)
+    var experience = JSON.stringify(req.body.experience)
+    var degree = JSON.stringify(req.body.degree)
 
     const sql2 = "Select * from candidatedata where email = ?";
     con.query(sql2, [req.body.email], function (err, result) {
@@ -259,13 +274,13 @@ router.post('/createprofile', function (req, res, next) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
-                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'complete' });
                         }
                     })
                 }
             } else {
-                console.log('createprofile :2 ');
-                var sql = `INSERT INTO candidatedata (email,availabledate, position, sector, location, workmode, selectedskill, experience, degree stage ) VALUES ('${req.body.email}','${availabledate}','${position}', '${sector}', '${location}', '${workmode}', '${selectedskill}', '${experience}', '${degree}', '${req.body.stage}')`;
+                // console.log('createprofile :2 ');
+                var sql = `INSERT INTO candidatedata (email,availabledate, position, sector, location, workmode, selectedskill, experience, degree, stage ) VALUES ('${req.body.email}','${availabledate}','${position}', '${sector}', '${location}', '${workmode}', '${selectedskill}', '${experience}', '${degree}', '${req.body.stage}')`;
 
                 con.query(sql, async function (err, result) {
                     if (err) {
@@ -282,22 +297,12 @@ router.post('/createprofile', function (req, res, next) {
     })
 
 
-    // var sql2 = "Select * from candidate where email = ?";
-    // var sql3 = `UPDATE candidate SET password = "${req.body.password}" WHERE id = ?`;
-    // con.query(sql2, [req.body.email], function (err, result2) {
-    //     if (err) throw err;
-    //     con.query(sql3, [result2[0].id], function (err, result) {
-    //         if (err) throw err;
-    //         res.status(200).json({ success: true, message: 'Password Changed Successfully.' });
-    //     })
 
-    // });
 
 });
 
 /* POST Get candidate profile. */
 router.post('/getprofile', function (req, res, next) {
-    console.log('getprofile : ', req.body);
 
     const sql2 = "Select * from candidatedata where email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
@@ -306,49 +311,24 @@ router.post('/getprofile', function (req, res, next) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
             res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
-            // if (result.length > 0) {
-            //     console.log('createprofile :1 ');
-            //     if (req.body.stage == 'availability') {
-            //         const sql3 = `UPDATE candidatedata SET availabledate = "${req.body.availabledate}",stage = "${req.body.stage}" WHERE email = ?`;
-            //         con.query(sql3, [req.body.email], function (err, result) {
-            //             if (err) throw err;
-            //             res.status(200).json({ success: true, message: 'Data Saved Successfully.' ,stage:'search'});
-            //         })
-            //     } else if (req.body.stage == 'search') {
-            //         const sql3 = `UPDATE candidatedata SET position = "${req.body.position},sector = "${req.body.sector}",location = "${req.body.location}",workmode = "${req.body.workmode}",stage = "${req.body.stage}" WHERE email = ?`;
-            //         con.query(sql3, [req.body.email], function (err, result) {
-            //             if (err) throw err;
-            //             res.status(200).json({ success: true, message: 'Data Saved Successfully.' ,stage:'search'});
-            //         })
-            //     } else if (req.body.stage == 'skill') {
-            //         const sql3 = `UPDATE candidatedata SET selectedskill = "${req.body.selectedskill}",stage = "${req.body.stage}" WHERE email = ?`;
-            //         con.query(sql3, [req.body.email], function (err, result) {
-            //             if (err) throw err;
-            //             res.status(200).json({ success: true, message: 'Data Saved Successfully.' ,stage:'search'});
-            //         })
-            //     }
-            // }else{
-            //     console.log('createprofile :2 ');
-            //     var sql = `INSERT INTO candidatedata (email,availabledate, position, sector, location, workmode, selectedskill, stage ) VALUES ('${req.body.email}','${req.body.availabledate}','${req.body.position}', '${req.body.sector}', '${req.body.location}', '${req.body.workmode}', '${req.body.selectedskill}', '${req.body.stage}')`;
-
-            //     con.query(sql, async function (err, result) {
-            //         // if (err) throw err;
-            //         if (err) {
-            //             console.log('createprofile :2error ',err);
-
-            //             // if (err.errno == 1062) {
-            //             //     res.status(400).json({ success: true, message: 'This email are already registered. Please log in.' });
-            //             // }
-            //         } else {
-            //             res.status(200).json({ success: true, message: 'Data Saved Successfully.' ,stage:'search'});
-            //         }
-
-            //     })
-            // }
         }
     })
 
 
+});
+
+/* POST candidate Dashboard. */
+router.post('/savevideo', upload.single('profileimage'), (req, res, next) => {
+    console.log('body : ', req.body.email);
+    console.log('file 11: ', req.file.path);
+    const sql3 = `UPDATE candidatedata SET video = '${req.file.path}',stage = '${req.body.stage}' WHERE email = ?`;
+    con.query(sql3, [req.body.email], function (err, result) {
+        if (err) {
+            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+        } else {
+            res.status(200).json({ success: true, message: 'Video Save Successfully.', stage: 'complete' });
+        }
+    })
 });
 
 
@@ -358,7 +338,7 @@ router.post('/dashboard', function (req, res, next) {
     var sql = "Select * from candidate where mobile = ? and password = ?";
     con.query(sql, [req.body.first, req.body.password], function (err, result) {
         if (err) throw err;
-        console.log("Result: " + JSON.stringify(result));
+        // console.log("Result: " + JSON.stringify(result));
         if (result.length > 0) {
             res.render('dashboard', { title: 'Express ashish' });
         } else {
@@ -371,3 +351,15 @@ router.post('/dashboard', function (req, res, next) {
 
 
 module.exports = router;
+
+
+// var sql2 = "Select * from candidate where email = ?";
+// var sql3 = `UPDATE candidate SET password = "${req.body.password}" WHERE id = ?`;
+// con.query(sql2, [req.body.email], function (err, result2) {
+//     if (err) throw err;
+//     con.query(sql3, [result2[0].id], function (err, result) {
+//         if (err) throw err;
+//         res.status(200).json({ success: true, message: 'Password Changed Successfully.' });
+//     })
+
+// });

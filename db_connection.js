@@ -1,4 +1,5 @@
-const mysql = require('mysql2');
+let mysql = require('mysql2');
+ const { createPool } = require('mysql')
 
 const config  = {
   db: {
@@ -8,40 +9,38 @@ const config  = {
     database : 'smarttal_augmentedresourc_smart',
 }};
 
-const pool = mysql.createPool(config.db)
-
-// connection.connect(function(err) {
-//     if (err) {
-//       return console.error('error: ' + err.message);
-//     }
-  
-//     console.log('Connected to the MySQL server.');
-//     // var sql = "INSERT INTO candidate (name, dob, mobile) VALUES ('ashish gupta', '20/04/1996', '9006919284')";
-//     // var sql = "SELECT * FROM candidate";
-//     // connection.query(sql, function (err, result) {
-//     //     if (err) throw err;
-//     //     console.log("Result: " + JSON.stringify(result));
-//     //   });
-//   });
-
-//   export default connection;
-async function query(sql, params , callBack) {
-  const connection = await mysql.createConnection(config.db);
-  try{
-  const [results, ] = await connection.execute(sql, params);
-  callBack(null,results)
-  }
-  catch(e){
-    callBack(e,null)
-  }
-  
-}
-// const sql = "Select * from candidate"
-// pool.execute(sql, (err, result)=>{
-// if(err) {
-//   throw err
-// }
-// console.log(result)
+// const pool = createPool({
+//   host: "localhost",
+//   user: "root",
+//   password: "root@123",
+//   database: "smarttalent",
+//   // connectionLimit: 10,
+//   port:3306
 // })
 
-module.exports = pool
+// pool.query(`select * from candidate`, function(err, result, fields) {
+//   if (err) {
+//       return console.log(err);
+//   }
+//   return console.log(result);
+// })
+
+connection.connect(function (err) {
+  if (err) {
+    return console.error('error: ' + err.message);
+  }
+
+  console.log('Connected to the MySQL server.');
+
+});
+
+module.exports = connection;
+// module.exports = pool;
+
+
+ // var sql = "INSERT INTO candidate (name, dob, mobile) VALUES ('ashish gupta', '20/04/1996', '9006919284')";
+    // var sql = "SELECT * FROM candidate";
+    // connection.query(sql, function (err, result) {
+    //     if (err) throw err;
+    //     console.log("Result: " + JSON.stringify(result));
+    //   });
