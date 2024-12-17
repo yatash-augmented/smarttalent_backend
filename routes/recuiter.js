@@ -8,7 +8,7 @@ const verifyEmail = require('../constant/sendotp');
 /* POST Recuiter Register. */
 router.post('/registration', function (req, res, next) {
     var loginsqlquery = `Select * from recuiter where mobile ='${req.body.mobile}'`;
-    con.execute(loginsqlquery, function (err, loginresult) {
+    con.query(loginsqlquery,null, function (err, loginresult) {
         if (err) {
             res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
         } else {
@@ -17,7 +17,7 @@ router.post('/registration', function (req, res, next) {
             } else if (loginresult[0].otpstatus == 'false') {
 
                 var deletequery = `DELETE FROM recuiter WHERE mobile ='${req.body.mobile}' ?`
-                con.execute(deletequery, function (err2, deleteresult) {
+                con.query(deletequery,null, function (err2, deleteresult) {
                     if (err2) {
                         res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
                     } else {
@@ -37,7 +37,7 @@ router.post('/registration', function (req, res, next) {
 function insertrecuiter(req, res) {
     var sql = `INSERT INTO recuiter (firstname, lastname, email, mobile, password,otpstatus) VALUES ('${req.body.firstname}','${req.body.lastname}', '${req.body.email}', '${req.body.mobile}', '${req.body.password}','false')`;
 
-    con.execute(sql, async function (err, result) {
+    con.query(sql,null, async function (err, result) {
         // if (err) throw err;
         if (err) {
             if (err.errno == 1062) {
@@ -55,11 +55,11 @@ function otpsentfunction(email, res) {
     let otp = Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
     var sql2 = `INSERT INTO otp_user ( email, otp) VALUES ('${email}', '${otp}')`;
     var deletequery = `DELETE FROM otp_user WHERE email =${email}`
-    con.execute(deletequery, function (err2, deleteresult) {
+    con.query(deletequery,null, function (err2, deleteresult) {
         if (err2) {
             res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
         } else {
-            con.execute(sql2, async function (err, result) {
+            con.query(sql2,null, async function (err, result) {
                 if (err) {
                     res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
                 } else {
@@ -75,7 +75,7 @@ function otpsentfunction(email, res) {
 router.post('/validateotp', function (req, res, next) {
 
     var sql = `Select * from otp_user where email = '${req.body.email}'`;
-    con.execute(sql, function (err, result) {
+    con.query(sql,null, function (err, result) {
         console.log("Result: " + JSON.stringify(result));
         console.log("Result: " + JSON.stringify(result[0].otp));
         if (err) {
@@ -84,17 +84,17 @@ router.post('/validateotp', function (req, res, next) {
             if (result[0].otp == req.body.otp) {
                 var sql2 = `Select * from recuiter where email = '${req.body.email}'`;
                 var sql3 = `UPDATE recuiter SET otpstatus = 'true' WHERE id = '${result2[0].id}'`;
-                con.execute(sql2, function (err, result2) {
+                con.query(sql2,null, function (err, result2) {
                     if (err) {
                         res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                     } else {
                         if (result2.length > 0) {
-                            con.execute(sql3, function (err, result2) {
+                            con.query(sql3,null, function (err, result2) {
                                 if (err) {
                                     res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                                 } else {
                                     var deletequery = `DELETE FROM otp_user WHERE email = '${req.body.email}'`
-                                    con.execute(deletequery, function (err2, deleteresult) {
+                                    con.query(deletequery,null, function (err2, deleteresult) {
                                         if (err) throw err;
                                         res.status(200).json({ success: true, message: 'OTP Verify Successfully', user: result2 });
                                     })
@@ -124,7 +124,7 @@ router.post('/login', function (req, res, next) {
     // var sql = "Select * from recuiter where email = ? and password = ?";
     // con.execute(sql, [req.body.email, req.body.password], function (err, result) {
     var sql = `Select * from recuiter where email = '${req.body.email}'`;
-    con.execute(sql, function (err, result) {
+    con.query(sql,null, function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
         if (result.length > 0) {
@@ -151,7 +151,7 @@ router.post('/login', function (req, res, next) {
 router.post('/resendotp', function (req, res, next) {
 
     var sql = `Select * from recuiter where email = '${req.body.email}'`;
-    con.execute(sql, function (err, result) {
+    con.query(sql,null, function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
         if (result.length > 0) {
@@ -175,9 +175,9 @@ router.post('/createpassword', function (req, res, next) {
 
     var sql2 = `Select * from recuiter where email = '${req.body.email}'`;
     var sql3 = `UPDATE recuiter SET password = '${req.body.password}' WHERE id = '${result2[0].id}'`;
-    con.execute(sql2, function (err, result2) {
+    con.query(sql2,null, function (err, result2) {
         if (err) throw err;
-        con.execute(sql3, function (err, result) {
+        con.query(sql3,null, function (err, result) {
             if (err) throw err;
             res.status(200).json({ success: true, message: 'Password Changed Successfully.' });
         })
@@ -190,7 +190,7 @@ router.post('/createpassword', function (req, res, next) {
 router.post('/dashboard', function (req, res, next) {
 
     var sql = `Select * from recuiter where mobile = '${req.body.first}' and password = '${req.body.password}'`;
-    con.execute(sql, function (err, result) {
+    con.query(sql,null, function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
         if (result.length > 0) {
