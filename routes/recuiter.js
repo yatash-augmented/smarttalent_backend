@@ -186,6 +186,90 @@ router.post('/createpassword', function (req, res, next) {
 
 });
 
+
+
+/* POST Create candidate profile. */
+router.post('/createprofile', function (req, res, next) {
+    // console.log('createprofile : ',req.body);
+    var companyinfo = JSON.stringify(req.body.companyinfo)
+    var jobdetail = JSON.stringify(req.body.jobdetail)
+
+    const sql2 = "Select * from recuiterdata where email = ?";
+    con.query(sql2, [req.body.email], function (err, result) {
+        if (err) {
+            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+        } else {
+            if (result.length > 0) {
+                if (req.body.stage == 'companyinfo') {
+                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${companyinfo}',stage = '${req.body.stage}' WHERE email = ?`;
+                    con.query(sql3, [req.body.email], function (err, result) {
+                        if (err) {
+                            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                        } else {
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'jobdetail' });
+                        }
+
+                    })
+                } else if (req.body.stage == 'jobdetail') {
+                    const sql3 = `UPDATE recuiterdata SET jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
+                    con.query(sql3, [req.body.email], function (err, result) {
+                        if (err) {
+                            // console.log('work mode error : ',err);
+
+                            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                        } else {
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'skill' });
+                        }
+                    })
+                } else if (req.body.stage == 'updated') {
+                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${companyinfo}', jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
+                    con.query(sql3, [req.body.email], function (err, result) {
+                        if (err) {
+                            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                        } else {
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'complete' });
+                        }
+                    })
+                }
+            } else {
+                // console.log('createprofile :2 ');
+                var sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','${companyinfo}','${jobdetail}', '${req.body.stage}')`;
+
+                con.query(sql,null, async function (err, result) {
+                    if (err) {
+
+                        res.status(400).json({ success: true, message: 'This email are already registered. Please log in.' });
+
+                    } else {
+                        res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'search' });
+                    }
+
+                })
+            }
+        }
+    })
+});
+
+/* POST Get candidate profile. */
+router.post('/getprofile', function (req, res, next) {
+
+    const sql2 = "Select * from recuiterdata where email = ?";
+    // const sql2 = "Select * from candidatedata where email = ? limit 1";
+    con.query(sql2, [req.body.email], function (err, result) {
+        if (err) {
+            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+        } else {
+            res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
+        }
+    })
+
+
+});
+
+
+
+
+
 /* POST Recuiter Dashboard. */
 router.post('/dashboard', function (req, res, next) {
 
