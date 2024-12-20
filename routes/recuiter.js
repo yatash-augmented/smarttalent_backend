@@ -3,6 +3,20 @@ var router = express.Router();
 const nodemailer = require('nodemailer');
 var con = require('../db_connection')
 const verifyEmail = require('../constant/sendotp');
+
+const multer = require('multer')
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        return cb(null, __basedir+'/uploads')
+    },
+    filename: function (req, file, cb) {
+        return cb(null, `${Date.now()}-${file.originalname}`)
+        // const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
+        // cb(null, file.fieldname + '-' + uniqueSuffix)
+    }
+})
+const upload = multer({ storage: storage })
 /* GET home page. */
 
 /* POST Recuiter Register. */
@@ -218,7 +232,7 @@ router.post('/createprofile', function (req, res, next) {
 
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
-                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'skill' });
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
                         }
                     })
                 } else if (req.body.stage == 'updated') {
@@ -227,7 +241,7 @@ router.post('/createprofile', function (req, res, next) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
-                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'complete' });
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
                         }
                     })
                 }
@@ -241,7 +255,7 @@ router.post('/createprofile', function (req, res, next) {
                         res.status(400).json({ success: true, message: 'This email are already registered. Please log in.' });
 
                     } else {
-                        res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'search' });
+                        res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'jobdetail' });
                     }
 
                 })
@@ -264,6 +278,20 @@ router.post('/getprofile', function (req, res, next) {
     })
 
 
+});
+
+/* POST candidate Dashboard. */
+router.post('/savevideo', upload.single('profileimage'), (req, res, next) => {
+    // console.log('body : ', req.body.email);
+    // console.log('file 11: ', req.file.path);
+    const sql3 = `UPDATE recuiterdata SET video = '${req.file.path}',stage = '${req.body.stage}' WHERE email = ?`;
+    con.query(sql3, [req.body.email], function (err, result) {
+        if (err) {
+            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+        } else {
+            res.status(200).json({ success: true, message: 'Video Save Successfully.', stage: 'updated' });
+        }
+    })
 });
 
 
