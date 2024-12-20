@@ -30,9 +30,11 @@ router.post('/registration', function (req, res, next) {
                 insertrecuiter(req, res)
             } else if (loginresult[0].otpstatus == 'false') {
 
-                var deletequery = `DELETE FROM recuiter WHERE mobile ='${req.body.mobile}' ?`
+                var deletequery = `DELETE FROM recuiter WHERE mobile ='${req.body.mobile}'`
                 con.query(deletequery,null, function (err2, deleteresult) {
                     if (err2) {
+                        // console.log(err2);
+                        
                         res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
                     } else {
                         insertrecuiter(req, res)
@@ -68,9 +70,10 @@ function insertrecuiter(req, res) {
 function otpsentfunction(email, res) {
     let otp = Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
     var sql2 = `INSERT INTO otp_user ( email, otp) VALUES ('${email}', '${otp}')`;
-    var deletequery = `DELETE FROM otp_user WHERE email =${email}`
+    var deletequery = `DELETE FROM otp_user WHERE email = '${email}'`
     con.query(deletequery,null, function (err2, deleteresult) {
         if (err2) {
+            // console.log(err2);
             res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
         } else {
             con.query(sql2,null, async function (err, result) {
