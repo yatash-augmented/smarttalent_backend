@@ -22,7 +22,8 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static('public'));
-app.use('/video',express.static('public'))
+app.use('/video',express.static(path.join(__dirname, 'public')))
+app.use('/images',express.static('public'))
 global.__basedir = __dirname;
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
