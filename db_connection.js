@@ -24,7 +24,7 @@ const config  = {
 
 //   export default connection;
 async function query(sql, params , callBack) {
-  console.log('sddssdssdsddsd',sql,params)
+  //console.log('sddssdssdsddsd',sql,params)
   const connection = await mysql.createConnection(config.db);
   try{
   const [results, ] = await connection.execute(sql, params);

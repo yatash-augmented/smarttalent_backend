@@ -2,13 +2,28 @@
 const nodemailer = require('nodemailer');
 const verifyEmail = (email, res,otp) => {
     // let randomSixDigit = Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
-    const transporter = nodemailer.createTransport({
-        service: "gmail",
+    // const transporter = nodemailer.createTransport({
+    //     service: "gmail",
+    //     auth: {
+    //         user: 'resourcingaugmented@gmail.com',
+    //         pass: 'dovb byjw wosh bxuc',
+    //     }
+    // });
+
+    var transporter = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: '587',
         auth: {
-            user: 'resourcingaugmented@gmail.com',
-            pass: 'dovb byjw wosh bxuc',
+            user: "resourcingaugmented@gmail.com",
+            pass: "dovb byjw wosh bxuc"
+        },
+        secureConnection: 'false',
+        tls: {
+            ciphers: 'SSLv3'
         }
+    
     });
+        
 
     // Configure the mailoptions object
     const mailOptions = {
