@@ -49,7 +49,7 @@ router.post('/registration', function (req, res, next) {
 /* Insert candidate Function. */
 
 function insertcandidate(req, res) {
-    var sql = `INSERT INTO candidate (firstname, lastname, email, mobile, password,otpstatus,firebaseUID) VALUES ('${req.body.firstname}','${req.body.lastname}', '${req.body.email}', '${req.body.mobile}', '${req.body.password}','${req.body.uid}','false')`;
+    var sql = `INSERT INTO candidate (firstname, lastname, email, mobile, password,otpstatus,firebaseUID) VALUES ('${req.body.firstname}','${req.body.lastname}', '${req.body.email}', '${req.body.mobile}', '${req.body.password}','false','${req.body.uid}')`;
 
     con.query(sql,null, async function (err, result) {
         // if (err) throw err;
