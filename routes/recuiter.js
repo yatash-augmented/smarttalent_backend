@@ -136,25 +136,12 @@ router.post('/validateotp', function (req, res, next) {
 });
 
 router.post('/updateFirebaseUId', function (req, res, next) {
-    var sql = `UPDATE ${req.body.tableName} SET firebaseUID = ${req.body.uid} WHERE email = ${req.body.email}`
+    var sql = `UPDATE ${req.body.tableName} SET firebaseUID = '${req.body.uid}' WHERE email = '${req.body.email}'`
 
     con.query(sql,null, function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
-        if (result.length > 0) {
-            if (result[0].password == req.body.password) {
-                if (result[0].otpstatus == 'true') {
-                    res.json({ success: true, message: 'Update firebase UID', user: result });
-                } else {
-                    res.status(400).json({ success: false, message: 'No account found with the provided details. Please check your email.' });
-                }
-            } else {
-                res.status(400).json({ success: false, message: 'The password you entered is incorrect. Please try again.' });
-            }
-
-        } else {
-            res.status(400).json({ success: false, message: 'The email you entered is incorrect. Please try again.' });
-        }
+        res.json({ success: true, message: 'Update firebase UID', user: result });
     });
 
 })
@@ -165,6 +152,7 @@ router.post('/login', function (req, res, next) {
     // var sql = "Select * from recuiter where email = ? and password = ?";
     // con.execute(sql, [req.body.email, req.body.password], function (err, result) {
     var sql = `Select * from recuiter where email = '${req.body.email}'`;
+    console.log('swl',sql)
     con.query(sql,null, function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
