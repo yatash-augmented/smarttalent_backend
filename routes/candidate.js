@@ -349,6 +349,22 @@ router.post('/dashboard', function (req, res, next) {
 
 });
 
+/* POST Get candidate data. */
+router.post('/get_Recruiter_CandidateData', function (req, res, next) {
+
+    const sql2 = `Select id, firstname, lastname, mobile, email, firebaseUID from ${req.body.table} where email = ?`;
+    // const sql2 = "Select * from candidatedata where email = ? limit 1";
+    con.query(sql2, [req.body.email], function (err, result) {
+        if (err) {
+            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+        } else {
+            res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
+        }
+    })
+
+
+});
+
 
 module.exports = router;
 
