@@ -1,5 +1,5 @@
 const mysql = require('mysql2/promise');
-
+const { Sequelize, DataTypes, Model, STRING } = require('sequelize');
 const config  = {
   db: {
     host     : 'server.augmentedresourcing.com',
@@ -36,6 +36,101 @@ async function query(sql, params , callBack) {
   
 }
 
+const sequelize = new Sequelize('smarttal_augmentedresourc_smart', 'smarttal_devlopment', 'P0f2VsaH4JEH', {
+  host: 'server.augmentedresourcing.com',
+  dialect: 'mysql',
+  port: 3306
+});
+
+// Define Sequelize models
+// Define Sequelize models
+class Search extends Model {}
+Search.init({
+    timestamp: { type: DataTypes.DATE, defaultValue: Sequelize.NOW },
+    filename: { type: DataTypes.STRING },
+    search_result: { type: DataTypes.TEXT },
+    email: { type: DataTypes.STRING },
+    numero_telephone: { type: DataTypes.STRING },
+}, { sequelize, modelName: 'Search', tableName: 'searches' });
+
+class Fiche extends Model {}
+Fiche.init({
+    timestamp: { type: DataTypes.DATE, defaultValue: Sequelize.NOW },
+    filename: { type: DataTypes.STRING },
+    result_data: { type: DataTypes.TEXT },
+    description_poste: { type: DataTypes.STRING },
+}, { sequelize, modelName: 'Fiche', tableName: 'fiches' });
+
+class Result extends Model {}
+Result.init({
+    timestamp: { type: DataTypes.DATE, defaultValue: Sequelize.NOW },
+    total_score: { type: DataTypes.FLOAT },
+    individual_scores: { type: DataTypes.TEXT },
+}, { sequelize, modelName: 'Result', tableName: 'results' });
+
+class CVResult extends Model {}
+CVResult.init({
+    timestamp: { type: DataTypes.DATE, defaultValue: Sequelize.NOW },
+    total_score: { type: DataTypes.FLOAT },
+    individual_scores: { type: DataTypes.TEXT },
+}, { sequelize, modelName: 'CVResult', tableName: 'cv_results' });
+
+class TrainingDataFiche extends Model {}
+TrainingDataFiche.init({
+    fiche_poste: { type: DataTypes.TEXT },
+    cv: { type: DataTypes.TEXT },
+    score: { type: DataTypes.FLOAT },
+}, { sequelize, modelName: 'TrainingDataFiche', tableName: 'training_data_fiche' });
+
+class TrainingDataCV extends Model {}
+TrainingDataCV.init({
+    fiche_poste: { type: DataTypes.TEXT },
+    cv: { type: DataTypes.TEXT },
+    score: { type: DataTypes.FLOAT },
+}, { sequelize, modelName: 'TrainingDataCV', tableName: 'training_data_cv' });
+//.........................Company Master.............................
+class ComapnyMater extends Model {}
+ComapnyMater.init({
+  companyName: { type: DataTypes.TEXT },
+  companyNumber: { type: DataTypes.STRING(1234) },
+  compayEmployeeCount: {type: DataTypes.STRING(1234)},
+  siren: {type: DataTypes.STRING(1234)},
+  companyDescription: { type: DataTypes.TEXT },
+  companyServiceType: { type: DataTypes.TEXT },
+  companyVideoURl: { type: DataTypes.TEXT },
+  companyAddress: {type: DataTypes.TEXT}
+}, { sequelize, modelName: 'ComapnyMater', tableName: 'company_master' });
+//.........................JOB Master.............................
+class JobMaster extends Model {}
+JobMaster.init({
+  jobName: { type: DataTypes.TEXT },
+  jobDescription: { type: DataTypes.TEXT },
+  jobVideoURl: { type: DataTypes.TEXT },
+  jobLocationAddress: {type: DataTypes.TEXT},
+  category: {type: DataTypes.STRING(1234)},
+  experience: {type: DataTypes.STRING(1234)},
+  location: {type: DataTypes.STRING(1234)},
+  salary: {type: DataTypes.STRING(1234)},
+  employmentType: {type: DataTypes.TEXT},
+  requiredSkills: {type: DataTypes.TEXT},
+  recommendedSkills: {type: DataTypes.TEXT},
+  companyEmail: {type: DataTypes.STRING(1234)}
+}, { sequelize, modelName: 'JobMaster', tableName: 'job_master' });
+
+// Sync database
+sequelize.sync({ alter: false })
+    .then(() => console.log('Database synchronized'))
+    .catch(err => console.error('Error synchronizing database:', err));
+
 module.exports = {
-  query
+  query,
+  sequelize,
+  Search,
+  TrainingDataCV,
+  Fiche,
+  TrainingDataFiche,
+  CVResult,
+  Result,
+  JobMaster,
+  ComapnyMater
 }

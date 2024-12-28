@@ -2,6 +2,12 @@ var express = require('express');
 var router = express.Router();
 const nodemailer = require('nodemailer');
 var con = require('../db_connection')
+const logging = require('loglevel');
+const { 
+    sequelize,
+    ComapnyMater,
+    JobMaster
+  } = require('../db_connection')
 const verifyEmail = require('../constant/sendotp');
 
 const multer = require('multer')
@@ -225,13 +231,15 @@ router.post('/createprofile', function (req, res, next) {
     var jobdetail = JSON.stringify(req.body.jobdetail)
 
     const sql2 = "Select * from recuiterdata where email = ?";
-    con.query(sql2, [req.body.email], function (err, result) {
+    con.query(sql2, [req.body.email], async function (err, result) {
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
             if (result.length > 0) {
                 if (req.body.stage == 'companyinfo') {
-                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${companyinfo}',stage = '${req.body.stage}' WHERE email = ?`;
+
+                    const saveMasterData = await saveCompanyMaster(companyinfo)
+                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData.dataValues.id}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
@@ -241,18 +249,23 @@ router.post('/createprofile', function (req, res, next) {
 
                     })
                 } else if (req.body.stage == 'jobdetail') {
-                    const sql3 = `UPDATE recuiterdata SET jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
-                    con.query(sql3, [req.body.email], function (err, result) {
+                    await saveJobMaster(jobdetail, req.body.email)
+                    const sql3 = `UPDATE recuiterdata SET jobdetail = '${jobdetail}',stage = '${req.body.stage}', id = (SELECT @LastUpdateID := id) WHERE email = '${req.body.email}';
+                    `;
+                    console.log(sql3)
+                    con.query(sql3, null, function (err, result) {
                         if (err) {
                             // console.log('work mode error : ',err);
 
-                            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                            res.status(400).json({ success: false, message: err });
                         } else {
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
                         }
                     })
                 } else if (req.body.stage == 'updated') {
-                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${companyinfo}', jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
+                    const saveMasterData = await saveCompanyMaster(companyinfo)
+                    await saveJobMaster(jobdetail, req.body.email)
+                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData.dataValues.id}', jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
@@ -263,7 +276,9 @@ router.post('/createprofile', function (req, res, next) {
                 }
             } else {
                 // console.log('createprofile :2 ');
-                var sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','${companyinfo}','${jobdetail}', '${req.body.stage}')`;
+                const saveMasterData = await saveCompanyMaster(companyinfo)
+                await saveJobMaster(jobdetail, req.body.email)
+                var sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','${saveMasterData.dataValues.id}','${jobdetail}', '${req.body.stage}')`;
 
                 con.query(sql,null, async function (err, result) {
                     if (err) {
@@ -329,6 +344,74 @@ router.post('/dashboard', function (req, res, next) {
     });
 
 
+});
+
+const saveCompanyMaster = async (companyInfo) => {
+    try {
+        const data = JSON.parse(companyInfo);
+        const transaction = await sequelize.transaction();
+
+        const returnData = await ComapnyMater.create({
+            "companyName":data.companyName,
+            "companyNumber":data.phoneNumber || null,
+            "compayEmployeeCount":data.companySize,
+            "companyDescription":data.description,
+            "companyServiceType":data.sectors[0],
+            "companyVideoURl":data.logo,
+            "siren": data.siren,
+            "companyAddress":data.companyAddress || null}, { transaction });
+         await transaction.commit();
+        return returnData
+    }
+    catch(error){
+logging.error(`Error saving company data to database: ${error}`);
+    }
+}
+
+const saveJobMaster = async (jobRequirment, companyId) => {
+    try {
+        
+        const data = JSON.parse(jobRequirment);
+        console.log('data...',data)
+        if(!data.category){
+            return
+        }
+        const transaction = await sequelize.transaction();
+
+        const returnData = await JobMaster.create({
+           "category":data.category,
+               "experience":data.experience,
+            "location":data.location,
+            "salary":data.salary,
+            "employmentType":data.employmentType.toString(),
+             "requiredSkills":data.requiredSkills.toString(),
+             "recommendedSkills":data.recommendedSkills.toString(),
+             "jobName":data.jobName || null,
+             "jobDescription":jobRequirment || null,
+             "jobVideoURl":data.jobVideoURl || null,
+             "jobLocationAddress":data.jobLocationAddress || null,
+             "companyEmail": companyId,
+            },{ transaction });
+         await transaction.commit();
+        return returnData
+    }
+    catch(error){
+logging.error(`Error saving company data to database: ${error}`);
+    }
+}
+
+router.post('/saveRecuiterJobs', async(req, res) => {
+  try {
+    const data  = JSON.parse(req.body.jobdetail)
+    if(!data.category){
+        res.status(400).json({ success: false, message: 'No data avaible for save' });
+    }
+    await saveJobMaster(req.body.jobdetail, req.body.email)
+    res.status(200).json({message: 'Job Saved Sucessfully'});
+  } catch (error) {
+    logging.error(`Error processing request: ${error}`);
+    res.status(500).json({ error: 'An error occurred while processing the request' });
+  }
 });
 
 
