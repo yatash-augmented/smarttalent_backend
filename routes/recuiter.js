@@ -92,15 +92,16 @@ function otpsentfunction(email, res) {
 router.post('/validateotp', function (req, res, next) {
 
     var sql = `Select * from otp_user where email = '${req.body.email}'`;
+    console.log('sql',sql)
     con.query(sql,null, function (err, result) {
         console.log("Result: " + JSON.stringify(result));
-        console.log("Result: " + JSON.stringify(result[0].otp));
+        //console.log("Result1: " + result[0].otp);
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else if (result.length > 0) {
             if (result[0].otp == req.body.otp) {
                 var sql2 = `Select * from recuiter where email = '${req.body.email}'`;
-                var sql3 = `UPDATE recuiter SET otpstatus = 'true' WHERE id = '${result2[0].id}'`;
+                var sql3 = `UPDATE recuiter SET otpstatus = 'true' WHERE id = '${result[0].id}'`;
                 con.query(sql2,null, function (err, result2) {
                     if (err) {
                         res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
