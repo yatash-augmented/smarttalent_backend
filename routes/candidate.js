@@ -4,7 +4,7 @@ const nodemailer = require('nodemailer');
 var con = require('../db_connection')
 const verifyEmail = require('../constant/sendotp');
 const multer = require('multer')
-
+const CVResult = require('./back_st')
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         return cb(null, __basedir+'/public/uploads')
@@ -264,6 +264,7 @@ router.post('/createprofile', function (req, res, next) {
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                            CVResult.saveCandidateChatGpt(req.body.email)
                         } else {
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
                         }
@@ -303,7 +304,7 @@ router.post('/createprofile', function (req, res, next) {
 
 /* POST Get candidate profile. */
 router.post('/getprofile', function (req, res, next) {
-
+    CVResult.saveCandidateChatGpt(req.body.email)
     const sql2 = "Select * from candidatedata where email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
     con.query(sql2, [req.body.email], function (err, result) {

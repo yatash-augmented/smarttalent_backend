@@ -2,6 +2,7 @@ var express = require('express');
 var router = express.Router();
 const nodemailer = require('nodemailer');
 var con = require('../db_connection')
+var CVResult = require('./back_st');
 const logging = require('loglevel');
 const { 
     sequelize,
@@ -239,7 +240,7 @@ router.post('/createprofile', function (req, res, next) {
                 if (req.body.stage == 'companyinfo') {
 
                     const saveMasterData = await saveCompanyMaster(companyinfo)
-                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData.dataValues.id}',stage = '${req.body.stage}' WHERE email = ?`;
+                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData?.dataValues?.id}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
@@ -249,35 +250,34 @@ router.post('/createprofile', function (req, res, next) {
 
                     })
                 } else if (req.body.stage == 'jobdetail') {
-                    await saveJobMaster(jobdetail, req.body.email)
+                    const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
                     const sql3 = `UPDATE recuiterdata SET jobdetail = '${jobdetail}',stage = '${req.body.stage}', id = (SELECT @LastUpdateID := id) WHERE email = '${req.body.email}';
                     `;
-                    console.log(sql3)
                     con.query(sql3, null, function (err, result) {
                         if (err) {
                             // console.log('work mode error : ',err);
 
                             res.status(400).json({ success: false, message: err });
                         } else {
-                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated', jobMasterId: saveJobMasterData?.dataValues?.id });
                         }
                     })
                 } else if (req.body.stage == 'updated') {
                     const saveMasterData = await saveCompanyMaster(companyinfo)
-                    await saveJobMaster(jobdetail, req.body.email)
-                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData.dataValues.id}', jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
+                    const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
+                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData?.dataValues?.id}', jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
-                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated', jobMasterId: saveJobMasterData?.dataValues?.id });
                         }
                     })
                 }
             } else {
                 // console.log('createprofile :2 ');
                 const saveMasterData = await saveCompanyMaster(companyinfo)
-                await saveJobMaster(jobdetail, req.body.email)
+                const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
                 var sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','${saveMasterData.dataValues.id}','${jobdetail}', '${req.body.stage}')`;
 
                 con.query(sql,null, async function (err, result) {
@@ -286,7 +286,7 @@ router.post('/createprofile', function (req, res, next) {
                         res.status(400).json({ success: true, message: 'This email are already registered. Please log in.' });
 
                     } else {
-                        res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'jobdetail' });
+                        res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'jobdetail', jobMasterId: saveJobMasterData?.dataValues?.id });
                     }
 
                 })
@@ -297,7 +297,8 @@ router.post('/createprofile', function (req, res, next) {
 
 /* POST Get candidate profile. */
 router.post('/getprofile', function (req, res, next) {
-
+    console.log('kjnjkjk',req.body.email)
+    CVResult.getJobPostProfile(req.body.email)
     const sql2 = "Select * from recuiterdata where email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
     con.query(sql2, [req.body.email], function (err, result) {
@@ -313,12 +314,20 @@ router.post('/getprofile', function (req, res, next) {
 
 /* POST candidate Dashboard. */
 router.post('/savevideo', upload.single('profileimage'), (req, res, next) => {
+    console.log(req.body,req.file)
     // console.log('body : ', req.body.email);
     // console.log('file 11: ', req.file.path);
-    const sql3 = `UPDATE recuiterdata SET video = '${req.file.path}',stage = '${req.body.stage}' WHERE email = ?`;
-    con.query(sql3, [req.body.email], function (err, result) {
+   // const sql3 = `UPDATE recuiterdata SET video = '${req.file.path.split('uploads')[1]}',stage = '${req.body.stage}' WHERE email = ?`;
+   let sql3 = null ; 
+   if(req.body.jobMasterId){
+    sql3 =  `UPDATE job_master SET jobVideoURl = '${req.file.path.split('uploads')[1]}' WHERE id = ?`
+   }
+   else {
+    sql3 =  `UPDATE job_master SET jobVideoURl = '${req.file.path.split('uploads')[1]}' WHERE companyEmail = ?`
+   }
+    con.query(sql3, [req.body.jobMasterId], function (err, result) {
         if (err) {
-            res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+            res.status(400).json({ success: false, message: err });
         } else {
             res.status(200).json({ success: true, message: 'Video Save Successfully.', stage: 'updated' });
         }

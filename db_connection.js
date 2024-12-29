@@ -59,6 +59,8 @@ Fiche.init({
     filename: { type: DataTypes.STRING },
     result_data: { type: DataTypes.TEXT },
     description_poste: { type: DataTypes.STRING },
+    email:{type: DataTypes.STRING(1234)},
+    jobID:{type: DataTypes.STRING(1234)}
 }, { sequelize, modelName: 'Fiche', tableName: 'fiches' });
 
 class Result extends Model {}
@@ -117,6 +119,19 @@ JobMaster.init({
   companyEmail: {type: DataTypes.STRING(1234)}
 }, { sequelize, modelName: 'JobMaster', tableName: 'job_master' });
 
+
+//.........................Recuiter.............................
+class Recuiter extends Model {}
+Recuiter.init({
+  firstname: {type: DataTypes.STRING(1234)},
+  lastname: {type: DataTypes.STRING(1234)},
+  mobile: {type: DataTypes.STRING(1234)},
+  email : {type: DataTypes.STRING(1234)},
+  password: {type: DataTypes.STRING(1234)},
+  otpstatus: {type: DataTypes.STRING(1234)},
+  firebaseUID: {type: DataTypes.STRING(1234)}
+}, { sequelize, modelName: 'Recuiter', tableName: 'recuiter' });
+
 // Sync database
 sequelize.sync({ alter: false })
     .then(() => console.log('Database synchronized'))
@@ -132,5 +147,6 @@ module.exports = {
   CVResult,
   Result,
   JobMaster,
-  ComapnyMater
+  ComapnyMater,
+  Recuiter
 }
