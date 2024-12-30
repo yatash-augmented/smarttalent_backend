@@ -240,7 +240,7 @@ router.post('/createprofile', function (req, res, next) {
                 if (req.body.stage == 'companyinfo') {
 
                     const saveMasterData = await saveCompanyMaster(companyinfo)
-                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData?.dataValues?.id}',stage = '${req.body.stage}' WHERE email = ?`;
+                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData?.dataValues?.id}',companyLogo = '${req.body.companyLogo}' ,stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
@@ -297,7 +297,7 @@ router.post('/createprofile', function (req, res, next) {
 
 /* POST Get candidate profile. */
 router.post('/getprofile', function (req, res, next) {
-    console.log('kjnjkjk',req.body.email)
+    
     CVResult.getJobPostProfile(req.body.email)
     const sql2 = "Select * from recuiterdata where email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
@@ -313,19 +313,17 @@ router.post('/getprofile', function (req, res, next) {
 });
 
 /* POST candidate Dashboard. */
-router.post('/savevideo', upload.single('profileimage'), (req, res, next) => {
-    console.log(req.body,req.file)
-    // console.log('body : ', req.body.email);
-    // console.log('file 11: ', req.file.path);
-   // const sql3 = `UPDATE recuiterdata SET video = '${req.file.path.split('uploads')[1]}',stage = '${req.body.stage}' WHERE email = ?`;
-   let sql3 = null ; 
-   if(req.body.jobMasterId){
-    sql3 =  `UPDATE job_master SET jobVideoURl = '${req.file.path.split('uploads')[1]}' WHERE id = ?`
+router.post('/savevideo', upload.single('profileimage'), async(req, res, next) => {
+    
+      if(req.body.jobMasterId){
+   await JobMaster.update({jobVideoURl: req.file.path.split('uploads')[1]},{where: {id: jobMasterId}})
    }
-   else {
-    sql3 =  `UPDATE job_master SET jobVideoURl = '${req.file.path.split('uploads')[1]}' WHERE companyEmail = ?`
+   else{
+    await JobMaster.update({jobVideoURl: req.file.path.split('uploads')[1]},{where: {companyEmail: req.body.email}})
    }
-    con.query(sql3, [req.body.jobMasterId], function (err, result) {
+  
+const sql3 = `UPDATE recuiterdata SET stage = 'updated' WHERE email = ?`;
+    con.query(sql3, [req.body.email], function (err, result) {
         if (err) {
             res.status(400).json({ success: false, message: err });
         } else {
