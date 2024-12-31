@@ -10,6 +10,7 @@ var usersRouter = require('./routes/users');
 var adminRouter = require('./routes/admin');
 var candidateRouter = require('./routes/candidate');
 var recuiterRouter = require('./routes/recuiter');
+var recuiterSelection = require('./routes/selectionMaster');
 var cvConverterRouter = require('./routes/back_st');
 const bodyParser = require('body-parser');
 var app = express();
@@ -34,6 +35,7 @@ app.use('/admin', adminRouter);
 app.use('/candidate', candidateRouter);
 app.use('/recuiter', recuiterRouter);
 app.use('/cvConverter', cvConverterRouter);
+app.use('/selectionMaster',recuiterSelection)
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

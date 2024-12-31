@@ -29,6 +29,7 @@ async function query(sql, params , callBack) {
   try{
   const [results, ] = await connection.execute(sql, params);
   callBack(null,results)
+  connection.end()
   }
   catch(e){
     callBack(e,null)
@@ -132,6 +133,13 @@ Recuiter.init({
   firebaseUID: {type: DataTypes.STRING(1234)}
 }, { sequelize, modelName: 'Recuiter', tableName: 'recuiter' });
 
+class RegionCity extends Model {}
+RegionCity.init({
+  region: {type: DataTypes.STRING(1234)},
+  city: {type: DataTypes.STRING(1234)},
+  country: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'RegionCity', tableName: 'regionCity' });
+
 // Sync database
 sequelize.sync({ alter: false })
     .then(() => console.log('Database synchronized'))
@@ -148,5 +156,6 @@ module.exports = {
   Result,
   JobMaster,
   ComapnyMater,
-  Recuiter
+  Recuiter,
+  RegionCity
 }

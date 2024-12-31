@@ -316,7 +316,7 @@ router.post('/getprofile', function (req, res, next) {
 router.post('/savevideo', upload.single('profileimage'), async(req, res, next) => {
     
       if(req.body.jobMasterId){
-   await JobMaster.update({jobVideoURl: req.file.path.split('uploads')[1]},{where: {id: jobMasterId}})
+   await JobMaster.update({jobVideoURl: req.file.path.split('uploads')[1]},{where: {id: req.body.jobMasterId}})
    }
    else{
     await JobMaster.update({jobVideoURl: req.file.path.split('uploads')[1]},{where: {companyEmail: req.body.email}})
