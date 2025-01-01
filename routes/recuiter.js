@@ -7,7 +7,8 @@ const logging = require('loglevel');
 const { 
     sequelize,
     ComapnyMater,
-    JobMaster
+    JobMaster,
+    Users
   } = require('../db_connection')
 const verifyEmail = require('../constant/sendotp');
 
@@ -28,7 +29,7 @@ const upload = multer({ storage: storage })
 
 /* POST Recuiter Register. */
 router.post('/registration', function (req, res, next) {
-    var loginsqlquery = `Select * from recuiter where mobile ='${req.body.mobile}'`;
+    var loginsqlquery = `Select * from users where email ='${req.body.email}'`;
     con.query(loginsqlquery,null, function (err, loginresult) {
         if (err) {
             res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
@@ -37,7 +38,7 @@ router.post('/registration', function (req, res, next) {
                 insertrecuiter(req, res)
             } else if (loginresult[0].otpstatus == 'false') {
 
-                var deletequery = `DELETE FROM recuiter WHERE mobile ='${req.body.mobile}'`
+                var deletequery = `DELETE FROM users WHERE email ='${req.body.email}'`
                 con.query(deletequery,null, function (err2, deleteresult) {
                     if (err2) {
                         // console.log(err2);
@@ -47,7 +48,8 @@ router.post('/registration', function (req, res, next) {
                         insertrecuiter(req, res)
                     }
                 })
-            } else {
+            }
+            else {
                 insertrecuiter(req, res)
             }
         }
@@ -57,20 +59,34 @@ router.post('/registration', function (req, res, next) {
 });
 
 /* Insert Recuiter Function. */
-function insertrecuiter(req, res) {
-    var sql = `INSERT INTO recuiter (firstname, lastname, email, mobile, password,otpstatus,firebaseUID) VALUES ('${req.body.firstname}','${req.body.lastname}', '${req.body.email}', '${req.body.mobile}', '${req.body.password}','false','${req.body.uid}')`;
-
-    con.query(sql,null, async function (err, result) {
-        // if (err) throw err;
-        if (err) {
-            if (err.errno == 1062) {
-                res.status(400).json({ success: true, message: 'This email are already registered. Please log in.' });
-            }
-        } else {
-            otpsentfunction(req.body.email, res,)
-        }
-
+async function insertrecuiter(req, res) {
+    try{
+    const transaction = await sequelize.transaction();
+    const dataUser = await Users.create({
+        firstname: req.body.firstname,
+        lastname: req.body.lastname,
+        email: req.body.email,
+        mobile: req.body.mobile,
+        password: req.body.password,
+        otpstatus:'true',
+        firebaseUID: req.body.uid,
+        isRecuiter: true
     })
+     
+    await transaction.commit();
+    console.log("dataUser",dataUser)
+    otpsentfunction(req.body.email, res,)
+}
+catch(err){
+    console.log('error',JSON.stringify(err))
+    if(err.original.errno === 1062){
+        res.status(400).json({ success: true, message: 'This email are already registered. Please log in!' });
+    }
+    else {
+        res.status(500).json({ success: false, message: 'Please try again later!' }); 
+    }
+   
+}
 }
 
 /* POST Recuiter Otp Sent. */
@@ -159,8 +175,8 @@ router.post('/login', function (req, res, next) {
 
     // var sql = "Select * from recuiter where email = ? and password = ?";
     // con.execute(sql, [req.body.email, req.body.password], function (err, result) {
-    var sql = `Select * from recuiter where email = '${req.body.email}'`;
-    console.log('swl',sql)
+    var sql = `Select * from users where email = '${req.body.email}'`;
+   
     con.query(sql,null, function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
@@ -298,14 +314,32 @@ router.post('/createprofile', function (req, res, next) {
 /* POST Get candidate profile. */
 router.post('/getprofile', function (req, res, next) {
     
-    CVResult.getJobPostProfile(req.body.email)
+   // CVResult.getJobPostProfile(req.body.email)
     const sql2 = "Select * from recuiterdata where email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
     con.query(sql2, [req.body.email], function (err, result) {
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
+            console.log("getprofile",result)
+            if(result.length === 0){
+                const sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','0','{}', 'companyinfo')`;
+                con.query(sql, [req.body.email], function (err, result) {
+                    if (err) {
+                        res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                    } else {
+                        con.query(sql2, [req.body.email], function (err, result) {
+                            if (err) {
+                                res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+                            } else {
+                                res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
+                            }})
+                    }
+                })
+            }
+            else{
             res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
+            }
         }
     })
 

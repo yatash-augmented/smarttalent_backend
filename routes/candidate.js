@@ -20,7 +20,7 @@ const upload = multer({ storage: storage })
 
 /* POST candidate Register. */
 router.post('/registration', function (req, res, next) {
-    var loginsqlquery = `Select * from candidate where mobile ='${req.body.mobile}'`;
+    var loginsqlquery = `Select * from users where email ='${req.body.email}'`;
     con.query(loginsqlquery,null, function (err, loginresult) {
         if (err) {
             res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
@@ -29,7 +29,7 @@ router.post('/registration', function (req, res, next) {
                 insertcandidate(req, res)
             } else if (loginresult[0].otpstatus == 'false') {
 
-                var deletequery = `DELETE FROM candidate WHERE mobile ='${req.body.mobile}'`
+                var deletequery = `DELETE FROM users WHERE email ='${req.body.email}'`
                 con.query(deletequery,null, function (err2, deleteresult) {
                     if (err2) {
                         res.status(400).json({ success: true, message: 'An unexpected error occurred. Please try again later..' });
@@ -48,20 +48,34 @@ router.post('/registration', function (req, res, next) {
 
 /* Insert candidate Function. */
 
-function insertcandidate(req, res) {
-    var sql = `INSERT INTO candidate (firstname, lastname, email, mobile, password,otpstatus,firebaseUID) VALUES ('${req.body.firstname}','${req.body.lastname}', '${req.body.email}', '${req.body.mobile}', '${req.body.password}','false','${req.body.uid}')`;
-
-    con.query(sql,null, async function (err, result) {
-        // if (err) throw err;
-        if (err) {
-            if (err.errno == 1062) {
-                res.status(400).json({ success: true, message: 'This email are already registered. Please log in.' });
-            }
-        } else {
-            otpsentfunction(req.body.email, res)
+async function insertcandidate(req, res) {
+    try{
+        const transaction = await sequelize.transaction();
+        const dataUser = await Users.create({
+            firstname: req.body.firstname,
+            lastname: req.body.lastname,
+            email: req.body.email,
+            mobile: req.body.mobile,
+            password: req.body.password,
+            otpstatus:'true',
+            firebaseUID: req.body.uid,
+            isCandidate: true
+        })
+         
+        await transaction.commit();
+        console.log("dataUser",dataUser)
+        otpsentfunction(req.body.email, res,)
+    }
+    catch(err){
+        console.log('error',JSON.stringify(err))
+        if(err.original.errno === 1062){
+            res.status(400).json({ success: true, message: 'This email are already registered. Please log in!' });
         }
-
-    })
+        else {
+            res.status(500).json({ success: false, message: 'Please try again later!' }); 
+        }
+       
+    }
 }
 
 /* POST candidate Otp Sent. */
@@ -139,7 +153,7 @@ router.post('/login', function (req, res, next) {
 
     // var sql = "Select * from candidate where email = ? and password = ?";
     // con.query(sql, [req.body.email, req.body.password], function (err, result) {
-    var sql = "Select * from candidate where email = ?";
+    var sql = "Select * from users where email = ?";
     con.query(sql, [req.body.email], function (err, result) {
         // console.log("Result: " + JSON.stringify(result));
         if (err) throw err;
@@ -304,7 +318,7 @@ router.post('/createprofile', function (req, res, next) {
 
 /* POST Get candidate profile. */
 router.post('/getprofile', function (req, res, next) {
-    CVResult.saveCandidateChatGpt(req.body.email)
+   // CVResult.saveCandidateChatGpt(req.body.email)
     const sql2 = "Select * from candidatedata where email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
     con.query(sql2, [req.body.email], function (err, result) {

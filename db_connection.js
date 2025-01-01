@@ -133,6 +133,21 @@ Recuiter.init({
   firebaseUID: {type: DataTypes.STRING(1234)}
 }, { sequelize, modelName: 'Recuiter', tableName: 'recuiter' });
 
+
+//.........................Users.............................
+class Users extends Model {}
+Users.init({
+  firstname: {type: DataTypes.STRING(1234)},
+  lastname: {type: DataTypes.STRING(1234)},
+  mobile: {type: DataTypes.STRING(1234)},
+  email : {type: DataTypes.STRING(1234)},
+  password: {type: DataTypes.STRING(1234)},
+  otpstatus: {type: DataTypes.STRING(1234)},
+  firebaseUID: {type: DataTypes.STRING(1234)},
+  isCandidate: {type: DataTypes.BOOLEAN},
+  isRecuiter: {type: DataTypes.BOOLEAN}
+}, { sequelize, modelName: 'Users', tableName: 'users' });
+
 class RegionCity extends Model {}
 RegionCity.init({
   region: {type: DataTypes.STRING(1234)},
@@ -157,5 +172,6 @@ module.exports = {
   JobMaster,
   ComapnyMater,
   Recuiter,
-  RegionCity
+  RegionCity,
+  Users
 }
