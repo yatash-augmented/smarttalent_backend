@@ -5,6 +5,10 @@ var con = require('../db_connection')
 const verifyEmail = require('../constant/sendotp');
 const multer = require('multer')
 const CVResult = require('./back_st')
+const { 
+    sequelize,
+    Users
+  } = require('../db_connection')
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         return cb(null, __basedir+'/public/uploads')
@@ -68,7 +72,7 @@ async function insertcandidate(req, res) {
     }
     catch(err){
         console.log('error',JSON.stringify(err))
-        if(err.original.errno === 1062){
+        if(err?.original?.errno === 1062){
             res.status(400).json({ success: true, message: 'This email are already registered. Please log in!' });
         }
         else {
