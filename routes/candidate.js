@@ -8,7 +8,8 @@ const CVResult = require('./back_st')
 const { 
     sequelize,
     Users
-  } = require('../db_connection')
+  } = require('../db_connection');
+const { cos } = require('@tensorflow/tfjs');
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         return cb(null, __basedir+'/public/uploads')
@@ -278,14 +279,16 @@ router.post('/createprofile', function (req, res, next) {
                         }
                     })
                 } else if (req.body.stage == 'degree') {
+                    console.log(req.body.stage,'req.body.stage')
                     const sql3 = `UPDATE candidatedata SET degree = '${degree}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                            
                         } else {
-                            CVResult.saveCandidateChatGpt(req.body.email)
+                           
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
+                            CVResult.saveCandidateChatGpt(req.body.email)
                         }
                     })
                 } else if (req.body.stage == 'updated') {
@@ -330,6 +333,7 @@ router.post('/getprofile', function (req, res, next) {
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
+            console.log("result",result)
             res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
         }
     })
@@ -341,7 +345,8 @@ router.post('/getprofile', function (req, res, next) {
 router.post('/savevideo', upload.single('profileimage'), (req, res, next) => {
     console.log('body : ', req.body.email);
     console.log('file 11: ', req.file.path);
-    const sql3 = `UPDATE candidatedata SET video = '${req.file.path}',stage = '${req.body.stage}' WHERE email = ?`;
+    const sql3 = `UPDATE candidatedata SET video = '${req.file.path.split('uploads')[1]}',stage = 'updated' WHERE email = ?`;
+    console.log("sql3",sql3)
     con.query(sql3, [req.body.email], function (err, result) {
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
