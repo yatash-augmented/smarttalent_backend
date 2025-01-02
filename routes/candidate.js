@@ -282,8 +282,9 @@ router.post('/createprofile', function (req, res, next) {
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
-                            CVResult.saveCandidateChatGpt(req.body.email)
+                           
                         } else {
+                            CVResult.saveCandidateChatGpt(req.body.email)
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
                         }
                     })

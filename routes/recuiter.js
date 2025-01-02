@@ -275,6 +275,7 @@ router.post('/createprofile', function (req, res, next) {
 
                             res.status(400).json({ success: false, message: err });
                         } else {
+                            CVResult.getJobPostProfile(req.body.email)
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated', jobMasterId: saveJobMasterData?.dataValues?.id });
                         }
                     })
@@ -322,24 +323,24 @@ router.post('/getprofile', function (req, res, next) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
             console.log("getprofile",result)
-            if(result.length === 0){
-                const sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','0','{}', 'companyinfo')`;
-                con.query(sql, [req.body.email], function (err, result) {
-                    if (err) {
-                        res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
-                    } else {
-                        con.query(sql2, [req.body.email], function (err, result) {
-                            if (err) {
-                                res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
-                            } else {
-                                res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
-                            }})
-                    }
-                })
-            }
-            else{
+            // if(result.length === 0){
+            //     const sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','0','{}', 'companyinfo')`;
+            //     con.query(sql, [req.body.email], function (err, result) {
+            //         if (err) {
+            //             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+            //         } else {
+            //             con.query(sql2, [req.body.email], function (err, result) {
+            //                 if (err) {
+            //                     res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
+            //                 } else {
+            //                     res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
+            //                 }})
+            //         }
+            //     })
+            // }
+            // else{
             res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
-            }
+            //}
         }
     })
 
