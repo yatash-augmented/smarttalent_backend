@@ -115,8 +115,8 @@ router.post('/validateotp', function (req, res, next) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else if (result.length > 0) {
             if (result[0].otp == req.body.otp) {
-                var sql2 = "Select * from candidate where email = ?";
-                var sql3 = "UPDATE candidate SET otpstatus = 'true' WHERE id = ?";
+                var sql2 = "Select * from users where email = ?";
+                var sql3 = "UPDATE users SET otpstatus = 'true' WHERE id = ?";
                 con.query(sql2, [req.body.email], function (err, result2) {
                     if (err) throw err;
                     if (err) {

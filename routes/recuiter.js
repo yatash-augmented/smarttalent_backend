@@ -123,8 +123,8 @@ router.post('/validateotp', function (req, res, next) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else if (result.length > 0) {
             if (result[0].otp == req.body.otp) {
-                var sql2 = `Select * from recuiter where email = '${req.body.email}'`;
-                var sql3 = `UPDATE recuiter SET otpstatus = 'true' WHERE email = '${req.body.email}'`;
+                var sql2 = `Select * from users where email = '${req.body.email}'`;
+                var sql3 = `UPDATE users SET otpstatus = 'true' WHERE email = '${req.body.email}'`;
                 con.query(sql2,null, function (err, result2) {
                     if (err) {
                         res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
@@ -160,7 +160,7 @@ router.post('/validateotp', function (req, res, next) {
 });
 
 router.post('/updateFirebaseUId', function (req, res, next) {
-    var sql = `UPDATE ${req.body.tableName} SET firebaseUID = '${req.body.uid}' WHERE email = '${req.body.email}'`
+    var sql = `UPDATE users SET firebaseUID = '${req.body.uid}' WHERE email = '${req.body.email}'`
 
     con.query(sql,null, function (err, result) {
         if (err) throw err;
