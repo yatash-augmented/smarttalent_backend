@@ -335,7 +335,7 @@ router.post('/getprofile', function (req, res, next) {
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
-            console.log("result",result)
+           // console.log("result",result)
             res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
         }
     })
