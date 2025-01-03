@@ -148,6 +148,23 @@ Users.init({
   isRecuiter: {type: DataTypes.BOOLEAN}
 }, { sequelize, modelName: 'Users', tableName: 'users' });
 
+//.........................Users.............................
+class CandidateData extends Model {}
+CandidateData.init({
+  email : {type: DataTypes.STRING(1234)},
+  availabledate: {type: DataTypes.TEXT},
+  position: {type: DataTypes.TEXT},
+  sector : {type: DataTypes.TEXT},
+  location: {type: DataTypes.TEXT},
+  workmode: {type: DataTypes.TEXT},
+  selectedskill: {type: DataTypes.TEXT},
+  experience: {type: DataTypes.TEXT},
+  degree: {type: DataTypes.TEXT},
+  video: {type: DataTypes.STRING(1234)},
+  stage: {type: DataTypes.STRING(1234)},
+  compiledCandidateDetails: {type: DataTypes.TEXT}
+}, { sequelize, modelName: 'CandidateData', tableName: 'candidatedata' });
+
 class RegionCity extends Model {}
 RegionCity.init({
   region: {type: DataTypes.STRING(1234)},
@@ -173,5 +190,6 @@ module.exports = {
   ComapnyMater,
   Recuiter,
   RegionCity,
-  Users
+  Users,
+  CandidateData
 }
