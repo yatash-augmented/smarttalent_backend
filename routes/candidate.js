@@ -159,6 +159,7 @@ router.post('/login', function (req, res, next) {
     // var sql = "Select * from candidate where email = ? and password = ?";
     // con.query(sql, [req.body.email, req.body.password], function (err, result) {
     var sql = "Select * from users where email = ?";
+    
     con.query(sql, [req.body.email], function (err, result) {
         // console.log("Result: " + JSON.stringify(result));
         if (err) throw err;
@@ -166,6 +167,7 @@ router.post('/login', function (req, res, next) {
         if (result.length > 0) {
             if (result[0].password == req.body.password) {
                 if (result[0].otpstatus == 'true') {
+                    Users.update({isCandidate: true, isRecuiter: false}, {where: {email: req.body.email}})
                     res.json({ success: true, message: 'Login Successfully', user: result });
                 } else {
                     res.status(400).json({ success: false, message: 'No account found with the provided details. Please check your email.' });
