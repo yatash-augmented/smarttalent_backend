@@ -172,6 +172,35 @@ RegionCity.init({
   country: {type: DataTypes.STRING(1234)},
 }, { sequelize, modelName: 'RegionCity', tableName: 'regionCity' });
 
+class JobType extends Model {}
+JobType.init({
+  jobType: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'JobType', tableName: 'job_type' });
+
+class CompanySize extends Model {}
+CompanySize.init({
+  companySize: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'CompanySize', tableName: 'company_size' });
+
+class SalaryRange extends Model {}
+SalaryRange.init({
+  salaryRange: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'SalaryRange', tableName: 'salary_range' });
+
+class JobSector extends Model {}
+JobSector.init({
+  sector: {type: DataTypes.STRING(1234)},
+  subsectors: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'JobSector', tableName: 'job_sector' });
+
+class Skills extends Model {}
+Skills.init({
+  sector: {type: DataTypes.STRING(1234)},
+  subsectors: {type: DataTypes.STRING(1234)},
+  specificSkills: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'Skills', tableName: 'skills' });
+
+CandidateData.belongsTo(Users, { foreignKey: "email" });
 // Sync database
 sequelize.sync({ alter: false })
     .then(() => console.log('Database synchronized'))
@@ -191,5 +220,10 @@ module.exports = {
   Recuiter,
   RegionCity,
   Users,
-  CandidateData
+  CandidateData,
+  JobType,
+  CompanySize,
+  SalaryRange,
+  JobSector,
+  Skills
 }

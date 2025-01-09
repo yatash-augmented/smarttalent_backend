@@ -9,7 +9,6 @@ const {
     sequelize,
     Users
   } = require('../db_connection');
-const { cos } = require('@tensorflow/tfjs');
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         return cb(null, __basedir+'/public/uploads')
