@@ -99,21 +99,43 @@ router.post('/saveSkillsMaster', async(req, res, next) => {
 });
 
 router.get('/getMasterData',async(req, res, next) => {
-   const reasonCity = await RegionCity.findAll({attributes: ['region', 'city']})
-   const jobType = await JobType.findAll({attributes: ['jobType']})
-   const companySize = await CompanySize.findAll({attributes: ['companySize']})
-   const salaryRang = await  SalaryRange.findAll({attributes: ['salaryRange']})
-   const jobSector = await JobSector.findAll({attributes: ['sector', 'subsectors']})
-   const skills = await Skills.findAll({attributes: ['sector', 'subsectors']})
+    const {reasonCity,
+        jobType,
+        companySize,
+        salaryRang,
+        jobSector,
+        skills} = req.query
 
-   res.status(200).json({ success: true, masters: {
-    reasonCity:reasonCity,
-    jobType:jobType,
-    companySize:companySize,
-    salaryRang:salaryRang,
-    jobSector:jobSector,
-    skills:skills
-} });
+    const masterData = {}
+    if(reasonCity){
+        const reasonCityData = await RegionCity.findAll({attributes: ['region', 'city']})
+        masterData['reasonCity'] = reasonCityData
+    }
+  if(jobType){
+    const jobTypeData = await JobType.findAll({attributes: ['jobType']})
+    masterData['jobType'] = jobTypeData
+  }
+
+  if(companySize){
+    const companySizeData = await CompanySize.findAll({attributes: ['companySize']})
+    masterData['companySize'] = companySizeData
+  }
+  if(salaryRang){
+    const salaryRangData = await  SalaryRange.findAll({attributes: ['salaryRange']})
+    masterData['salaryRang'] = salaryRangData
+  }
+  if(jobSector){
+    const jobSectorData = await JobSector.findAll({attributes: ['sector', 'subsectors']})
+    masterData['jobSector'] = jobSectorData
+  }
+  if(skills){
+    const skillsData = await Skills.findAll({attributes: ['sector', 'subsectors']})
+    masterData['skills'] = skillsData
+  }
+   
+   
+
+   res.status(200).json({ success: true, masters: masterData });
 })
 
 module.exports = router;
