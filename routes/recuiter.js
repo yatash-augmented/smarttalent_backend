@@ -204,7 +204,7 @@ router.post('/login', function (req, res, next) {
 /* POST Recuiter resend OTP. */
 router.post('/resendotp', function (req, res, next) {
 
-    var sql = `Select * from recuiter where email = '${req.body.email}'`;
+    var sql = `Select * from users where email = '${req.body.email}'`;
     con.query(sql,null, function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
@@ -227,8 +227,8 @@ router.post('/resendotp', function (req, res, next) {
 /* POST Recuiter Create new password. */
 router.post('/createpassword', function (req, res, next) {
 
-    var sql2 = `Select * from recuiter where email = '${req.body.email}'`;
-    var sql3 = `UPDATE recuiter SET password = '${req.body.password}' WHERE id = '${result2[0].id}'`;
+    var sql2 = `Select * from users where email = '${req.body.email}'`;
+    var sql3 = `UPDATE users SET password = '${req.body.password}' WHERE id = '${result2[0].id}'`;
     con.query(sql2,null, function (err, result2) {
         if (err) throw err;
         con.query(sql3,null, function (err, result) {
@@ -247,7 +247,7 @@ router.post('/createprofile', function (req, res, next) {
     // console.log('createprofile : ',req.body);
     var companyinfo = JSON.stringify(req.body.companyinfo)
     var jobdetail = JSON.stringify(req.body.jobdetail)
-
+    console.log("req.body.stage",req.body.stage)
     const sql2 = "Select * from recuiterdata where email = ?";
     con.query(sql2, [req.body.email], async function (err, result) {
         if (err) {
@@ -262,6 +262,7 @@ router.post('/createprofile', function (req, res, next) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
+                          
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'jobdetail' });
                         }
 
@@ -276,18 +277,20 @@ router.post('/createprofile', function (req, res, next) {
 
                             res.status(400).json({ success: false, message: err });
                         } else {
+                          
                             CVResult.getJobPostProfile(req.body.email)
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated', jobMasterId: saveJobMasterData?.dataValues?.id });
                         }
                     })
                 } else if (req.body.stage == 'updated') {
-                    const saveMasterData = await saveCompanyMaster(companyinfo)
+                   // const saveMasterData = await saveCompanyMaster(companyinfo)
                     const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
-                    const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData?.dataValues?.id}', jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
+                    const sql3 = `UPDATE recuiterdata SET  jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
+                            CVResult.getJobPostProfile(req.body.email)
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated', jobMasterId: saveJobMasterData?.dataValues?.id });
                         }
                     })
@@ -375,7 +378,7 @@ const sql3 = `UPDATE recuiterdata SET stage = 'updated' WHERE email = ?`;
 /* POST Recuiter Dashboard. */
 router.post('/dashboard', function (req, res, next) {
 
-    var sql = `Select * from recuiter where mobile = '${req.body.first}' and password = '${req.body.password}'`;
+    var sql = `Select * from users where mobile = '${req.body.first}' and password = '${req.body.password}'`;
     con.query(sql,null, function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));

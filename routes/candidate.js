@@ -188,7 +188,7 @@ router.post('/login', function (req, res, next) {
 
 router.post('/resendotp', function (req, res, next) {
 
-    var sql = "Select * from candidate where email = ?";
+    var sql = "Select * from users where email = ?";
     con.query(sql, [req.body.email], function (err, result) {
         if (err) throw err;
         // console.log("Result: " + JSON.stringify(result));
@@ -209,8 +209,8 @@ router.post('/resendotp', function (req, res, next) {
 /* POST candidate Create new password. */
 router.post('/createpassword', function (req, res, next) {
 
-    var sql2 = "Select * from candidate where email = ?";
-    var sql3 = `UPDATE candidate SET password = "${req.body.password}" WHERE id = ?`;
+    var sql2 = "Select * from users where email = ?";
+    var sql3 = `UPDATE users SET password = "${req.body.password}" WHERE id = ?`;
     con.query(sql2, [req.body.email], function (err, result2) {
         if (err) throw err;
         con.query(sql3, [result2[0].id], function (err, result) {
@@ -287,9 +287,9 @@ router.post('/createprofile', function (req, res, next) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                            
                         } else {
-                           
-                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
                             CVResult.saveCandidateChatGpt(req.body.email)
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
+                           
                         }
                     })
                 } else if (req.body.stage == 'updated') {
@@ -298,6 +298,7 @@ router.post('/createprofile', function (req, res, next) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
+                            CVResult.saveCandidateChatGpt(req.body.email)
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'complete' });
                         }
                     })
@@ -361,7 +362,7 @@ router.post('/savevideo', upload.single('profileimage'), (req, res, next) => {
 /* POST candidate Dashboard. */
 router.post('/dashboard', function (req, res, next) {
 
-    var sql = "Select * from candidate where mobile = ? and password = ?";
+    var sql = "Select * from users where mobile = ? and password = ?";
     con.query(sql, [req.body.first, req.body.password], function (err, result) {
         if (err) throw err;
         // console.log("Result: " + JSON.stringify(result));
