@@ -37,7 +37,7 @@ app.use('/candidate', candidateRouter);
 app.use('/recuiter', recuiterRouter);
 app.use('/cvConverter', cvConverterRouter);
 app.use('/selectionMaster',recuiterSelection)
-//app.use('/matchCV',matchCV)
+app.use('/matchCV',matchCV)
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
   next(createError(404));

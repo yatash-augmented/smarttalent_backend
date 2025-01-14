@@ -228,8 +228,9 @@ router.post('/resendotp', function (req, res, next) {
 router.post('/createpassword', function (req, res, next) {
 
     var sql2 = `Select * from users where email = '${req.body.email}'`;
-    var sql3 = `UPDATE users SET password = '${req.body.password}' WHERE id = '${result2[0].id}'`;
+   
     con.query(sql2,null, function (err, result2) {
+        var sql3 = `UPDATE users SET password = '${req.body.password}' WHERE id = '${result2[0].id}'`;
         if (err) throw err;
         con.query(sql3,null, function (err, result) {
             if (err) throw err;
