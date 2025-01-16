@@ -209,9 +209,9 @@ SkillMaster.init({
 
 class MatchedData extends Model {}
 MatchedData.init({
-  userEmail: {type: DataTypes.STRING(1234)},
+  recruiterEmail: {type: DataTypes.STRING(1234)},
   userType: {type: DataTypes.STRING(1234)},
-  selectedUserEmail: {type: DataTypes.STRING(1234)},
+  candidateEmail: {type: DataTypes.STRING(1234)},
   selectedUserType: {type: DataTypes.STRING(1234)},
   total_score: {type: DataTypes.STRING(1234)},
   indivisual_score: {type: DataTypes.TEXT},

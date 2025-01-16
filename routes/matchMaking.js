@@ -9,20 +9,20 @@ const {
 
 
   router.post('/saveMatchedDetails', async function (req, res, next) {
-    const {userEmail,selectedUserEmail, totalScore, indivisualScore} = req.body
+    const {recruiterEmail,candidateEmail, totalScore, indivisualScore} = req.body
 
-    if(!userEmail || !selectedUserEmail || !totalScore || !indivisualScore){
+    if(!recruiterEmail || !candidateEmail || !totalScore || !indivisualScore){
         res.status(400).json({ success: false, message: 'Please add all required data..' });
         return
     }
 try{
-    const userData =await Users.findOne({where: {email: userEmail}})
-    const selctedData = await Users.findOne({where: {email: selectedUserEmail}})
+    const userData =await Users.findOne({where: {email: recruiterEmail}})
+    const selctedData = await Users.findOne({where: {email: candidateEmail}})
     const transaction = await sequelize.transaction();
-    const matchedData =  MatchedData.create(
+    const matchedData =  await MatchedData.create(
         {
-            userEmail: userEmail,
-            selectedUserEmail: selectedUserEmail,
+            recruiterEmail: recruiterEmail,
+            candidateEmail: candidateEmail,
             total_score: totalScore,
             indivisual_score:indivisualScore,
             userType:userData.isCandidate ? '2': '1',
@@ -36,5 +36,35 @@ catch(err){
     res.status(400).json({ success: false, message: err });
 }
   })
+
+  router.post('/getCandiateMatchedDetails', async function (req, res, next) {
+    const {userEmail} = req.body
+
+    if(!userEmail){
+        res.status(400).json({ success: false, message: 'Please add all required data..' });
+        return
+    }
+try{
+    const userData =await Users.findOne({where: {email: userEmail}})
+    let selctedData = []
+    if(userData.isCandidate){
+        selctedData = await MatchedData.findAll({where: {candidateEmail: userEmail}})
+    }
+    else{
+        selctedData = await MatchedData.findAll({where: {recruiterEmail: userEmail}})
+    }
+    
+   const MatchedDataDetails = []
+    for(let i = 0; i < selctedData.length; i++){
+    const userData =await Users.findOne({where: {email: selctedData[i].recruiterEmail}})
+    MatchedDataDetails.push({matchedData: selctedData[i], userData: userData })
+   }
+    res.status(200).json({ success: true, MatchedDataDetails });
+}
+catch(err){
+    res.status(400).json({ success: false, message: err });
+}
+  })  
+
 
   module.exports = router
