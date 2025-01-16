@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-
+const { Op } = require('sequelize');
 const { 
     sequelize,
     RegionCity,
@@ -8,7 +8,8 @@ const {
     CompanySize,
     SalaryRange,
     JobSector,
-    Skills
+    Skills,
+    SkillMaster
   } = require('../db_connection')
 
 
@@ -89,7 +90,7 @@ router.post('/saveSkillsMaster', async(req, res, next) => {
             data.subsectors = JSON.stringify(data.subsectors)
         })
     const transaction = await sequelize.transaction();
-   await Skills.bulkCreate(req.body)
+   await SkillMaster.bulkCreate(req.body)
    await transaction.commit();
     res.status(200).json({ success: true, message: ' Save Successfully.', stage: 'updated' });
     }
@@ -104,7 +105,11 @@ router.get('/getMasterData',async(req, res, next) => {
         companySize,
         salaryRang,
         jobSector,
-        skills} = req.query
+        skills,
+        skillText,
+        jobSectorText,
+        jobSubSectorText
+    } = req.query
 
     const masterData = {}
     if(reasonCity){
@@ -125,11 +130,55 @@ router.get('/getMasterData',async(req, res, next) => {
     masterData['salaryRang'] = salaryRangData
   }
   if(jobSector){
-    const jobSectorData = await JobSector.findAll({attributes: ['sector', 'subsectors']})
+    
+
+    let jobSectorData
+    if(jobSectorText && jobSectorText.length > 0){
+        jobSectorData = await JobSector.findAll({
+        attributes: ['sector', 'subsectors'],
+        where: {
+            sector: {
+            [Op.like]: `%${jobSectorText}%`
+          }
+        }
+      });
+    }
+    else if(jobSubSectorText && jobSubSectorText.length > 0){
+        jobSectorData = await JobSector.findAll({
+        attributes: ['sector', 'subsectors'],
+        where: {
+            subsectors: {
+            [Op.like]: `%${jobSubSectorText}%`
+          }
+        }
+      });
+    }
+    else {
+        jobSectorData = await JobSector.findAll({
+            attributes: ['sector', 'subsectors'],
+          });
+    }
     masterData['jobSector'] = jobSectorData
+
+    
   }
   if(skills){
-    const skillsData = await Skills.findAll({attributes: ['sector', 'subsectors']})
+    let skillsData
+    if(skillText && skillText.length > 0){
+     skillsData = await SkillMaster.findAll({
+        attributes: ['sector', 'subsectors', 'speciality'],
+        where: {
+          speciality: {
+            [Op.like]: `%${skillText}%`
+          }
+        }
+      });
+    }
+    else {
+        skillsData = await SkillMaster.findAll({
+            attributes: ['sector', 'subsectors', 'speciality'],
+          });
+    }
     masterData['skills'] = skillsData
   }
    

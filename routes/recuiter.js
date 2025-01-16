@@ -70,7 +70,8 @@ async function insertrecuiter(req, res) {
         password: req.body.password,
         otpstatus:'true',
         firebaseUID: req.body.uid,
-        isRecuiter: true
+        isRecuiter: true,
+        isCandidate: false,
     })
      
     await transaction.commit();

@@ -200,6 +200,13 @@ Skills.init({
   specificSkills: {type: DataTypes.STRING(1234)},
 }, { sequelize, modelName: 'Skills', tableName: 'skills' });
 
+class SkillMaster extends Model {}
+SkillMaster.init({
+  sector: {type: DataTypes.STRING(1234)},
+  subsectors: {type: DataTypes.STRING(1234)},
+  speciality: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'SkillMaster', tableName: 'skill_master' });
+
 CandidateData.belongsTo(Users, { foreignKey: "email" });
 // Sync database
 sequelize.sync({ alter: false })
@@ -225,5 +232,6 @@ module.exports = {
   CompanySize,
   SalaryRange,
   JobSector,
-  Skills
+  Skills,
+  SkillMaster
 }
