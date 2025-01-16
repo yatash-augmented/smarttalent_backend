@@ -207,6 +207,16 @@ SkillMaster.init({
   speciality: {type: DataTypes.STRING(1234)},
 }, { sequelize, modelName: 'SkillMaster', tableName: 'skill_master' });
 
+class MatchedData extends Model {}
+MatchedData.init({
+  userEmail: {type: DataTypes.STRING(1234)},
+  userType: {type: DataTypes.STRING(1234)},
+  selectedUserEmail: {type: DataTypes.STRING(1234)},
+  selectedUserType: {type: DataTypes.STRING(1234)},
+  total_score: {type: DataTypes.STRING(1234)},
+  indivisual_score: {type: DataTypes.TEXT},
+}, { sequelize, modelName: 'MatchedData', tableName: 'match_making_Data' });
+
 CandidateData.belongsTo(Users, { foreignKey: "email" });
 // Sync database
 sequelize.sync({ alter: false })
@@ -233,5 +243,6 @@ module.exports = {
   SalaryRange,
   JobSector,
   Skills,
-  SkillMaster
+  SkillMaster,
+  MatchedData
 }
