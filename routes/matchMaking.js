@@ -9,9 +9,9 @@ const {
 
 
   router.post('/saveMatchedDetails', async function (req, res, next) {
-    const {recruiterEmail,candidateEmail, totalScore, indivisualScore} = req.body
+    const {recruiterEmail,candidateEmail, totalScore, indivisualScore, selection_status} = req.body
 
-    if(!recruiterEmail || !candidateEmail || !totalScore || !indivisualScore){
+    if(!recruiterEmail || !candidateEmail || !totalScore || !indivisualScore ){
         res.status(400).json({ success: false, message: 'Please add all required data..' });
         return
     }
@@ -27,6 +27,7 @@ try{
             indivisual_score:indivisualScore,
             userType:userData.isCandidate ? '2': '1',
             selectedUserType:selctedData.isCandidate ? '2': '1',
+            selection_status: selection_status
         }
     )
     await transaction.commit();
@@ -48,10 +49,10 @@ try{
     const userData =await Users.findOne({where: {email: userEmail}})
     let selctedData = []
     if(userData.isCandidate){
-        selctedData = await MatchedData.findAll({where: {candidateEmail: userEmail}})
+        selctedData = await MatchedData.findAll({where: {candidateEmail: userEmail, selection_status: 1,}})
     }
     else{
-        selctedData = await MatchedData.findAll({where: {recruiterEmail: userEmail}})
+        selctedData = await MatchedData.findAll({where: {recruiterEmail: userEmail, selection_status: 1,}})
     }
     
    const MatchedDataDetails = []

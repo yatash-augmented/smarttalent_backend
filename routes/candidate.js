@@ -307,11 +307,11 @@ router.post('/createprofile', function (req, res, next) {
             } else {
                 // console.log('createprofile :2 ');
                 var sql = `INSERT INTO candidatedata (email,availabledate, position, sector, location, workmode, selectedskill, experience, degree, stage ) VALUES ('${req.body.email}','${availabledate}','${position}', '${sector}', '${location}', '${workmode}', '${selectedskill}', '${experience}', '${degree}', '${req.body.stage}')`;
-
+                console.log(sql)
                 con.query(sql,null, async function (err, result) {
                     if (err) {
 
-                        res.status(400).json({ success: true, message: 'This email are already registered. Please log in.' });
+                        res.status(400).json({ success: true, message: err });
 
                     } else {
                         res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'search' });

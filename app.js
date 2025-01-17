@@ -11,7 +11,7 @@ var adminRouter = require('./routes/admin');
 var candidateRouter = require('./routes/candidate');
 var recuiterRouter = require('./routes/recuiter');
 var recuiterSelection = require('./routes/selectionMaster');
-const matchCV = require('./routes/macthCv')
+//  const matchCV = require('./routes/macthCv')
 var cvConverterRouter = require('./routes/back_st');
 var matchMaking = require('./routes/matchMaking');
 const bodyParser = require('body-parser');
@@ -38,7 +38,7 @@ app.use('/candidate', candidateRouter);
 app.use('/recuiter', recuiterRouter);
 app.use('/cvConverter', cvConverterRouter);
 app.use('/selectionMaster',recuiterSelection)
-app.use('/matchCV',matchCV)
+//app.use('/matchCV',matchCV)
 app.use('/match',matchMaking)
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

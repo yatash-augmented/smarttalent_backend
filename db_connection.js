@@ -214,6 +214,7 @@ MatchedData.init({
   candidateEmail: {type: DataTypes.STRING(1234)},
   selectedUserType: {type: DataTypes.STRING(1234)},
   total_score: {type: DataTypes.STRING(1234)},
+  selection_status:{type: DataTypes.TINYINT},
   indivisual_score: {type: DataTypes.TEXT},
 }, { sequelize, modelName: 'MatchedData', tableName: 'match_making_Data' });
 
