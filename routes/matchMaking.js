@@ -11,18 +11,18 @@ const {
 
 router.post('/sendNotification', async function (req, res, next) {
     try {
-        const { userEmail, notificationHeader, notificationMasg } = req.body
-        const users = await Users.findOne({ where: { email: userEmail } })
-        if (!users?.firebaseUID) {
-            res.status(400).json({ success: false, masg: 'User Firebase UID not available' });
-        }
-        console.log('users.firebaseUID', users)
+        const { uId, notificationHeader, notificationMasg } = req.body
+       // const users = await Users.findOne({ where: { email: userEmail } })
+        // if (!users?.firebaseUID) {
+        //     res.status(400).json({ success: false, masg: 'User Firebase UID not available' });
+        // }
+      //  console.log('users.firebaseUID', users)
         const message = {
             notification: {
                 title: notificationHeader,
                 body: notificationMasg,
             },
-            topic: users.firebaseUID, // Specify the topic name
+            topic: uId, // Specify the topic name
         };
 
 
@@ -85,8 +85,8 @@ router.post('/getCandiateMatchedDetails', async function (req, res, next) {
 
         const MatchedDataDetails = []
         for (let i = 0; i < selctedData.length; i++) {
-            const userData = await Users.findOne({ where: { email: selctedData[i].recruiterEmail } })
-            MatchedDataDetails.push({ matchedData: selctedData[i], userData: userData })
+            const users = await Users.findOne({ where: { email: userData.isCandidate ? selctedData[i].recruiterEmail : selctedData[i].candidateEmail } })
+            MatchedDataDetails.push({ matchedData: selctedData[i], userData: users })
         }
         res.status(200).json({ success: true, MatchedDataDetails });
     }
