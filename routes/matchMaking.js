@@ -37,7 +37,7 @@ router.post('/sendNotification', async function (req, res, next) {
 })
 
 router.post('/saveMatchedDetails', async function (req, res, next) {
-    const { recruiterEmail, candidateEmail, totalScore, indivisualScore, selection_status } = req.body
+    const { recruiterEmail, candidateEmail, totalScore, indivisualScore, selection_status, jobId } = req.body
 
     if (!recruiterEmail || !candidateEmail || !totalScore || !indivisualScore) {
         res.status(400).json({ success: false, message: 'Please add all required data..' });
@@ -55,6 +55,7 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
                 indivisual_score: indivisualScore,
                 userType: userData.isCandidate ? '2' : '1',
                 selectedUserType: selctedData.isCandidate ? '2' : '1',
+                jobId:jobId || null,
                 selection_status: selection_status
             }
         )

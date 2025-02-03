@@ -4,6 +4,7 @@ const nodemailer = require('nodemailer');
 var con = require('../db_connection')
 var CVResult = require('./back_st');
 const logging = require('loglevel');
+const { firebase } = require('./firebase')
 const { 
     sequelize,
     ComapnyMater,
@@ -235,6 +236,17 @@ router.post('/createpassword', function (req, res, next) {
         if (err) throw err;
         con.query(sql3,null, function (err, result) {
             if (err) throw err;
+                          
+                          // Function to update the password
+                          firebase.auth().updateUser(result2[0].firebaseUID, {
+                            password: req.body.password,
+                          })
+                          .then((userRecord) => {
+                            console.log('Password updated successfully for user:', userRecord.uid);
+                          })
+                          .catch((error) => {
+                            console.error('Error updating password:', error);
+                          });
             res.status(200).json({ success: true, message: 'Password Changed Successfully.' });
         })
 

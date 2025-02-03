@@ -213,6 +213,7 @@ MatchedData.init({
   userType: {type: DataTypes.STRING(1234)},
   candidateEmail: {type: DataTypes.STRING(1234)},
   selectedUserType: {type: DataTypes.STRING(1234)},
+  jobId:{type: DataTypes.TINYINT},
   total_score: {type: DataTypes.STRING(1234)},
   selection_status:{type: DataTypes.TINYINT},
   indivisual_score: {type: DataTypes.TEXT},
