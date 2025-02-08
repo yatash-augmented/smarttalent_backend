@@ -40,11 +40,27 @@ async function query(sql, params , callBack) {
 const sequelize = new Sequelize('smarttal_augmentedresourc_smart', 'smarttal_devlopment', 'P0f2VsaH4JEH', {
   host: 'server.augmentedresourcing.com',
   dialect: 'mysql',
-  port: 3306
+  port: 3306,
+  pool: {
+    max: 20, // Increase if too low (default is 5)
+    min: 0,
+    acquire: 30000, // 30 seconds (increase if needed)
+    idle: 10000 // Close idle connections after 10 seconds
+},
+logging: false // Disable logging if unnecessary
 });
 
-// Define Sequelize models
-// Define Sequelize models
+const connectWithRetry = async () => {
+  try {
+    await sequelize.authenticate();
+    console.log('Database connected successfully!');
+  } catch (error) {
+    console.error('Database connection failed:', error);
+    setTimeout(connectWithRetry, 5000); // Retry after 5 seconds
+  }
+};
+
+
 class Search extends Model {}
 Search.init({
     timestamp: { type: DataTypes.DATE, defaultValue: Sequelize.NOW },
@@ -227,6 +243,7 @@ sequelize.sync({ alter: false })
 
 module.exports = {
   query,
+  connectWithRetry,
   sequelize,
   Search,
   TrainingDataCV,

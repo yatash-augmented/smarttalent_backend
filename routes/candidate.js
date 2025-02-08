@@ -54,8 +54,9 @@ router.post('/registration', function (req, res, next) {
 /* Insert candidate Function. */
 
 async function insertcandidate(req, res) {
+    const transaction = await sequelize.transaction();
     try{
-        const transaction = await sequelize.transaction();
+        
         const dataUser = await Users.create({
             firstname: req.body.firstname,
             lastname: req.body.lastname,
@@ -73,6 +74,7 @@ async function insertcandidate(req, res) {
         otpsentfunction(req.body.email, res,)
     }
     catch(err){
+        await transaction.rollback();
         console.log('error',JSON.stringify(err))
         if(err?.original?.errno === 1062){
             res.status(400).json({ success: true, message: 'This email are already registered. Please log in!' });
@@ -155,8 +157,8 @@ router.post('/validateotp', function (req, res, next) {
 });
 
 /* POST Candidate Login. */
-router.post('/login', function (req, res, next) {
-
+router.post('/login', async function (req, res, next) {
+    const transaction = await sequelize.transaction();
     // var sql = "Select * from candidate where email = ? and password = ?";
     // con.query(sql, [req.body.email, req.body.password], function (err, result) {
     var sql = "Select * from users where email = ?";
@@ -181,7 +183,7 @@ router.post('/login', function (req, res, next) {
             res.status(400).json({ success: false, message: 'The email you entered is incorrect. Please try again.' });
         }
     });
-
+    await transaction.commit();
 
 
 });

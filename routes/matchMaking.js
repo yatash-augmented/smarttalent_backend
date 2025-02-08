@@ -38,7 +38,7 @@ router.post('/sendNotification', async function (req, res, next) {
 
 router.post('/saveMatchedDetails', async function (req, res, next) {
     const { recruiterEmail, candidateEmail, totalScore, indivisualScore, selection_status, jobId } = req.body
-
+    const transaction = await sequelize.transaction();
     if (!recruiterEmail || !candidateEmail || !totalScore || !indivisualScore) {
         res.status(400).json({ success: false, message: 'Please add all required data..' });
         return
@@ -46,7 +46,9 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
     try {
         const userData = await Users.findOne({ where: { email: recruiterEmail } })
         const selctedData = await Users.findOne({ where: { email: candidateEmail } })
-        const transaction = await sequelize.transaction();
+        console.log("userData", userData)
+        console.log(selctedData)
+        
         const matchedData = await MatchedData.create(
             {
                 recruiterEmail: recruiterEmail,
@@ -63,13 +65,14 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
         res.status(200).json({ success: true, matchedData });
     }
     catch (err) {
+        await transaction.rollback()
         res.status(400).json({ success: false, message: err });
     }
 })
 
 router.post('/getCandiateMatchedDetails', async function (req, res, next) {
     const { userEmail } = req.body
-
+    const transaction = await sequelize.transaction();
     if (!userEmail) {
         res.status(400).json({ success: false, message: 'Please add all required data..' });
         return
@@ -89,9 +92,11 @@ router.post('/getCandiateMatchedDetails', async function (req, res, next) {
             const users = await Users.findOne({ where: { email: userData.isCandidate ? selctedData[i].recruiterEmail : selctedData[i].candidateEmail } })
             MatchedDataDetails.push({ matchedData: selctedData[i], userData: users })
         }
+        await transaction.commit();
         res.status(200).json({ success: true, MatchedDataDetails });
     }
     catch (err) {
+        await transaction.rollback();
         res.status(400).json({ success: false, message: err });
     }
 })

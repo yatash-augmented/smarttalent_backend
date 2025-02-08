@@ -15,13 +15,15 @@ const {
 
   /* POST candidate Dashboard. */
 router.post('/saveLocationMaster', async(req, res, next) => {
+  const transaction = await sequelize.transaction();
     try{
-    const transaction = await sequelize.transaction();
+ 
    await RegionCity.bulkCreate(req.body)
    await transaction.commit();
     res.status(200).json({ success: true, message: ' Save Successfully.', stage: 'updated' });
     }
     catch(e){
+      await transaction.rollback()
         res.status(400).json(e);  
     }
 });
@@ -100,6 +102,7 @@ router.post('/saveSkillsMaster', async(req, res, next) => {
 });
 
 router.get('/getMasterData',async(req, res, next) => {
+  const transaction = await sequelize.transaction();
     const {reasonCity,
         jobType,
         companySize,
@@ -183,7 +186,7 @@ router.get('/getMasterData',async(req, res, next) => {
   }
    
    
-
+await transaction.commit()
    res.status(200).json({ success: true, masters: masterData });
 })
 

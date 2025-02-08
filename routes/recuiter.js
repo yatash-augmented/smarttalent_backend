@@ -407,9 +407,10 @@ router.post('/dashboard', function (req, res, next) {
 });
 
 const saveCompanyMaster = async (companyInfo) => {
+    const transaction = await sequelize.transaction();
     try {
         const data = JSON.parse(companyInfo);
-        const transaction = await sequelize.transaction();
+        
 
         const returnData = await ComapnyMater.create({
             "companyName":data.companyName,
@@ -424,11 +425,13 @@ const saveCompanyMaster = async (companyInfo) => {
         return returnData
     }
     catch(error){
+        await transaction.rollback()
 logging.error(`Error saving company data to database: ${error}`);
     }
 }
 
 const saveJobMaster = async (jobRequirment, companyId) => {
+    const transaction = await sequelize.transaction();
     try {
         
         const data = JSON.parse(jobRequirment);
@@ -436,7 +439,7 @@ const saveJobMaster = async (jobRequirment, companyId) => {
         if(!data.category){
             return
         }
-        const transaction = await sequelize.transaction();
+        
 
         const returnData = await JobMaster.create({
            "category":data.category,
@@ -456,6 +459,7 @@ const saveJobMaster = async (jobRequirment, companyId) => {
         return returnData
     }
     catch(error){
+        await transaction.rollback();
 logging.error(`Error saving company data to database: ${error}`);
     }
 }
