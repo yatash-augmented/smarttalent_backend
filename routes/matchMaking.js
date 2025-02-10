@@ -38,17 +38,21 @@ router.post('/sendNotification', async function (req, res, next) {
 
 router.post('/saveMatchedDetails', async function (req, res, next) {
     const { recruiterEmail, candidateEmail, totalScore, indivisualScore, selection_status, jobId } = req.body
-    const transaction = await sequelize.transaction();
+   
     if (!recruiterEmail || !candidateEmail || !totalScore || !indivisualScore) {
         res.status(400).json({ success: false, message: 'Please add all required data..' });
         return
     }
     try {
+        const transaction = await sequelize.transaction();
         const userData = await Users.findOne({ where: { email: recruiterEmail } })
+        await transaction.commit();
+        const transaction1 = await sequelize.transaction();
         const selctedData = await Users.findOne({ where: { email: candidateEmail } })
+        await transaction1.commit();
         console.log("userData", userData)
         console.log(selctedData)
-        
+        const transaction2 = await sequelize.transaction();
         const matchedData = await MatchedData.create(
             {
                 recruiterEmail: recruiterEmail,
@@ -61,7 +65,8 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
                 selection_status: selection_status
             }
         )
-        await transaction.commit();
+        await transaction2.commit();
+        
         res.status(200).json({ success: true, matchedData });
     }
     catch (err) {
@@ -72,7 +77,7 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
 
 router.post('/getCandiateMatchedDetails', async function (req, res, next) {
     const { userEmail } = req.body
-    const transaction = await sequelize.transaction();
+   
     if (!userEmail) {
         res.status(400).json({ success: false, message: 'Please add all required data..' });
         return
@@ -81,18 +86,24 @@ router.post('/getCandiateMatchedDetails', async function (req, res, next) {
         const userData = await Users.findOne({ where: { email: userEmail } })
         let selctedData = []
         if (userData.isCandidate) {
-            selctedData = await MatchedData.findAll({ where: { candidateEmail: userEmail, selection_status: 1, } })
+            const transaction = await sequelize.transaction();
+            selctedData = await MatchedData.findAll({ where: { candidateEmail: userEmail, selection_status: 2, } })
+            await transaction.commit();
         }
         else {
-            selctedData = await MatchedData.findAll({ where: { recruiterEmail: userEmail, selection_status: 1, } })
+            const transaction = await sequelize.transaction();
+            selctedData = await MatchedData.findAll({ where: { recruiterEmail: userEmail, selection_status: 2, } })
+            await transaction.commit();
         }
 
         const MatchedDataDetails = []
         for (let i = 0; i < selctedData.length; i++) {
+            const transaction = await sequelize.transaction();
             const users = await Users.findOne({ where: { email: userData.isCandidate ? selctedData[i].recruiterEmail : selctedData[i].candidateEmail } })
+            await transaction.commit();
             MatchedDataDetails.push({ matchedData: selctedData[i], userData: users })
         }
-        await transaction.commit();
+       
         res.status(200).json({ success: true, MatchedDataDetails });
     }
     catch (err) {

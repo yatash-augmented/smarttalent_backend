@@ -45,7 +45,7 @@ const sequelize = new Sequelize('smarttal_augmentedresourc_smart', 'smarttal_dev
     max: 20, // Increase if too low (default is 5)
     min: 0,
     acquire: 30000, // 30 seconds (increase if needed)
-    idle: 10000 // Close idle connections after 10 seconds
+    idle: 5000 // Close idle connections after 10 seconds
 },
 logging: false // Disable logging if unnecessary
 });
