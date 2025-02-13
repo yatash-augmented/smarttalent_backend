@@ -5,14 +5,16 @@ var con = require('../db_connection')
 const verifyEmail = require('../constant/sendotp');
 const multer = require('multer')
 const CVResult = require('./back_st')
+const ffmpeg = require("fluent-ffmpeg");
 const { firebase } = require('./firebase')
+const fs = require('fs')
 const { 
     sequelize,
     Users
   } = require('../db_connection');
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        return cb(null, __basedir+'/public/uploads')
+        return cb(null, __basedir+'/public/compressed')
     },
     filename: function (req, file, cb) {
         return cb(null, `${Date.now()}-${file.originalname}`)
@@ -361,11 +363,38 @@ router.post('/getprofile', function (req, res, next) {
 
 });
 
+
+
+// Middleware to compress video after upload
+const compressVideo = async (inputPath, outputPath) => {
+    return new Promise((resolve, reject) => {
+      ffmpeg(inputPath)
+        .output(outputPath)
+        .videoCodec("libx264") // Use H.264 codec
+        .size("640x?") // Resize width to 640px (maintains aspect ratio)
+        .outputOptions("-preset fast") // Faster compression
+        .outputOptions("-crf 28") // Adjust quality (lower is better, 23-28 is good)
+        .on("end", () => {
+          console.log("Compression finished:", outputPath);
+          resolve(outputPath);
+        })
+        .on("error", (err) => {
+          console.error("Compression error:", err);
+          reject(err);
+        })
+        .run();
+    });
+  };
+
 /* POST candidate Dashboard. */
-router.post('/savevideo', upload.single('profileimage'), (req, res, next) => {
+router.post('/savevideo', upload.single('profileimage'), async (req, res, next) => {
     console.log('body : ', req.body.email);
     console.log('file 11: ', req.file.path);
-    const sql3 = `UPDATE candidatedata SET video = '${req.file.path.split('uploads')[1]}',stage = 'updated' WHERE email = ?`;
+    const outputPath = __basedir+`/public/uploads${req.file.path.split('compressed')[1]}`;
+    await compressVideo(req.file.path, outputPath)
+    console.log(outputPath)
+    fs.unlinkSync(req.file.path)
+    const sql3 = `UPDATE candidatedata SET video = '${outputPath.split('uploads')[1]}',stage = 'updated' WHERE email = ?`;
     console.log("sql3",sql3)
     con.query(sql3, [req.body.email], function (err, result) {
         if (err) {

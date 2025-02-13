@@ -5,6 +5,8 @@ var con = require('../db_connection')
 var CVResult = require('./back_st');
 const logging = require('loglevel');
 const { firebase } = require('./firebase')
+const ffmpeg = require("fluent-ffmpeg");
+const fs = require('fs')
 const { 
     sequelize,
     ComapnyMater,
@@ -17,7 +19,7 @@ const multer = require('multer')
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        return cb(null, __basedir+'/public/uploads')
+        return cb(null, __basedir+'/public/compressed')
     },
     filename: function (req, file, cb) {
         return cb(null, `${Date.now()}-${file.originalname}`)
@@ -365,14 +367,51 @@ router.post('/getprofile', function (req, res, next) {
 
 });
 
-/* POST candidate Dashboard. */
-router.post('/savevideo', upload.single('profileimage'), async(req, res, next) => {
+
+// Middleware to compress video after upload
+const compressVideo = async (inputPath, outputPath) => {
+    return new Promise((resolve, reject) => {
+      ffmpeg(inputPath)
+        .output(outputPath)
+        .videoCodec("libx264") // Use H.264 codec
+        .size("640x?") // Resize width to 640px (maintains aspect ratio)
+        .outputOptions("-preset fast") // Faster compression
+        .outputOptions("-crf 28") // Adjust quality (lower is better, 23-28 is good)
+        .on("end", () => {
+          console.log("Compression finished:", outputPath);
+          resolve(outputPath);
+        })
+        .on("error", (err) => {
+          console.error("Compression error:", err);
+          reject(err);
+        })
+        .run();
+    });
+  };
+
+  
+  router.post('/savevideo1',async(req, res, next) => {
+      const urlOut = __basedir+'/public/uploads/'
+  const urlIn = __basedir+'/public/compressed/'
+   const {video} = req.body
+   for(let i = 0; i<video.length; i++){
+    compressVideo(urlIn+video[i], urlOut+video[i])
+   }
     
+    res.status(200).json({ success: true, message: 'err' }); 
+})
+  /* POST candidate Dashboard. */
+router.post('/savevideo', upload.single('profileimage'), async(req, res, next) => {
+    const outputPath = __basedir+`/public/uploads${req.file.path.split('compressed')[1]}`;
+   await compressVideo(req.file.path, outputPath)
+    fs.unlinkSync(req.file.path)
+
+    console.log(outputPath)
       if(req.body.jobMasterId){
-   await JobMaster.update({jobVideoURl: req.file.path.split('uploads')[1]},{where: {id: req.body.jobMasterId}})
+   await JobMaster.update({jobVideoURl: outputPath.split('uploads')[1]},{where: {id: req.body.jobMasterId}})
    }
    else{
-    await JobMaster.update({jobVideoURl: req.file.path.split('uploads')[1]},{where: {companyEmail: req.body.email}})
+    await JobMaster.update({jobVideoURl: outputPath.split('uploads')[1]},{where: {companyEmail: req.body.email}})
    }
   
 const sql3 = `UPDATE recuiterdata SET stage = 'updated' WHERE email = ?`;
