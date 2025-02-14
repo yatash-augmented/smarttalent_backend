@@ -117,7 +117,8 @@ ComapnyMater.init({
   companyDescription: { type: DataTypes.TEXT },
   companyServiceType: { type: DataTypes.TEXT },
   companyVideoURl: { type: DataTypes.TEXT },
-  companyAddress: {type: DataTypes.TEXT}
+  companyAddress: {type: DataTypes.TEXT},
+  companyEmail: {type: DataTypes.TEXT}
 }, { sequelize, modelName: 'ComapnyMater', tableName: 'company_master' });
 //.........................JOB Master.............................
 class JobMaster extends Model {}

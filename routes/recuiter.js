@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 const nodemailer = require('nodemailer');
+const { exec } = require('child_process');
 var con = require('../db_connection')
 var CVResult = require('./back_st');
 const logging = require('loglevel');
@@ -272,7 +273,7 @@ router.post('/createprofile', function (req, res, next) {
             if (result.length > 0) {
                 if (req.body.stage == 'companyinfo') {
 
-                    const saveMasterData = await saveCompanyMaster(companyinfo)
+                    const saveMasterData = await saveCompanyMaster(companyinfo, req.body.email)
                     const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData?.dataValues?.id}',companyLogo = '${req.body.companyLogo}' ,stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
@@ -313,7 +314,7 @@ router.post('/createprofile', function (req, res, next) {
                 }
             } else {
                 // console.log('createprofile :2 ');
-                const saveMasterData = await saveCompanyMaster(companyinfo)
+                const saveMasterData = await saveCompanyMaster(companyinfo, req.body.email)
                 const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
                 var sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','${saveMasterData.dataValues.id}','${jobdetail}', '${req.body.stage}')`;
 
@@ -403,10 +404,16 @@ const compressVideo = async (inputPath, outputPath) => {
   /* POST candidate Dashboard. */
 router.post('/savevideo', upload.single('profileimage'), async(req, res, next) => {
     const outputPath = __basedir+`/public/uploads${req.file.path.split('compressed')[1]}`;
-   await compressVideo(req.file.path, outputPath)
+   //await compressVideo(req.file.path, outputPath)
+   exec(`ffmpeg -i ${req.file.path} -preset fast -vcodec libx264 -crf 35 -b:v 350k -maxrate 350k -bufsize 700k -vf scale=640:-1 -c:a aac -b:a 48k ${outputPath}`, (error, stdout, stderr) => {
+    if (error) {
+      console.error(`FFmpeg error: ${error.message}`);
+      //return res.status(500).json({ error: "Video compression failed" });
+    }
     fs.unlinkSync(req.file.path)
-
-    console.log(outputPath)
+   
+    //res.json({ message: "Video compressed successfully", output: outputPath });
+  });
       if(req.body.jobMasterId){
    await JobMaster.update({jobVideoURl: outputPath.split('uploads')[1]},{where: {id: req.body.jobMasterId}})
    }
@@ -445,7 +452,7 @@ router.post('/dashboard', function (req, res, next) {
 
 });
 
-const saveCompanyMaster = async (companyInfo) => {
+const saveCompanyMaster = async (companyInfo, email) => {
     const transaction = await sequelize.transaction();
     try {
         const data = JSON.parse(companyInfo);
@@ -459,7 +466,9 @@ const saveCompanyMaster = async (companyInfo) => {
             "companyServiceType":data.sectors[0],
             "companyVideoURl":data.logo,
             "siren": data.siren,
-            "companyAddress":data.companyAddress || null}, { transaction });
+            "companyAddress":data.companyAddress || null,
+            "companyEmail": email}, { transaction });
+            
          await transaction.commit();
         return returnData
     }
