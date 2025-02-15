@@ -234,6 +234,7 @@ MatchedData.init({
   total_score: {type: DataTypes.STRING(1234)},
   selection_status:{type: DataTypes.TINYINT},
   indivisual_score: {type: DataTypes.TEXT},
+  actionUser: {type: DataTypes.STRING(1234)}
 }, { sequelize, modelName: 'MatchedData', tableName: 'match_making_Data' });
 
 CandidateData.belongsTo(Users, { foreignKey: "email" });

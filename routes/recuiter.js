@@ -339,29 +339,16 @@ router.post('/getprofile', function (req, res, next) {
    // CVResult.getJobPostProfile(req.body.email)
     const sql2 = "Select * from recuiterdata where email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
-    con.query(sql2, [req.body.email], function (err, result) {
+    con.query(sql2, [req.body.email], async function (err, result) {
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
             console.log("getprofile",result)
-            // if(result.length === 0){
-            //     const sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','0','{}', 'companyinfo')`;
-            //     con.query(sql, [req.body.email], function (err, result) {
-            //         if (err) {
-            //             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
-            //         } else {
-            //             con.query(sql2, [req.body.email], function (err, result) {
-            //                 if (err) {
-            //                     res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
-            //                 } else {
-            //                     res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
-            //                 }})
-            //         }
-            //     })
-            // }
-            // else{
-            res.status(200).json({ success: true, message: 'Data get Successfully.', result: result });
-            //}
+            const transaction = await sequelize.transaction();
+            const allJobPosted = await JobMaster.findAll({where: {companyEmail: req.body.email}})
+            await transaction.commit()
+            res.status(200).json({ success: true, message: 'Data get Successfully.', result: result, allPostedJob: allJobPosted});
+         
         }
     })
 
