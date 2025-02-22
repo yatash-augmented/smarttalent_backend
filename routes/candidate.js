@@ -256,7 +256,7 @@ router.post('/createprofile', function (req, res, next) {
     var degree = JSON.stringify(req.body.degree)
 
     const sql2 = "Select * from candidatedata where email = ?";
-    con.query(sql2, [req.body.email], function (err, result) {
+    con.query(sql2, [req.body.email], async function (err, result) {
         if (err) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
@@ -303,23 +303,27 @@ router.post('/createprofile', function (req, res, next) {
                 } else if (req.body.stage == 'degree') {
                     console.log(req.body.stage,'req.body.stage')
                     const sql3 = `UPDATE candidatedata SET degree = '${degree}',stage = '${req.body.stage}' WHERE email = ?`;
-                    con.query(sql3, [req.body.email], function (err, result) {
+                    con.query(sql3, [req.body.email], async function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                            
                         } else {
+                            const transaction = await sequelize.transaction();
                             CVResult.saveCandidateChatGpt(req.body.email)
+                            await transaction.commit()
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });
                            
                         }
                     })
                 } else if (req.body.stage == 'updated') {
                     const sql3 = `UPDATE candidatedata SET availabledate = '${availabledate}', position = '${position}',sector = '${sector}',location = '${location}',workmode = '${workmode}', selectedskill = '${selectedskill}', experience = '${experience}', degree = '${degree}',stage = '${req.body.stage}' WHERE email = ?`;
-                    con.query(sql3, [req.body.email], function (err, result) {
+                    con.query(sql3, [req.body.email], async function (err, result) {
                         if (err) {
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
+                            const transaction = await sequelize.transaction();
                             CVResult.saveCandidateChatGpt(req.body.email)
+                            await transaction.commit()
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'complete' });
                         }
                     })

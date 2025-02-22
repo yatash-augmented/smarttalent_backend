@@ -182,13 +182,15 @@ router.post('/login', function (req, res, next) {
     // con.execute(sql, [req.body.email, req.body.password], function (err, result) {
     var sql = `Select * from users where email = '${req.body.email}'`;
    
-    con.query(sql,null, function (err, result) {
+    con.query(sql,null, async function (err, result) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
         if (result.length > 0) {
             if (result[0].password == req.body.password) {
                 if (result[0].otpstatus == 'true') {
+                    const transaction = await sequelize.transaction()
                     Users.update({isCandidate: false, isRecuiter: true}, {where: {email: req.body.email}})
+                    await transaction.commit()
                     res.json({ success: true, message: 'Login Successfully', user: result });
                 } else {
                     res.status(400).json({ success: false, message: 'No account found with the provided details. Please check your email.' });
@@ -272,8 +274,9 @@ router.post('/createprofile', function (req, res, next) {
         } else {
             if (result.length > 0) {
                 if (req.body.stage == 'companyinfo') {
-
+                    const transaction = await sequelize.transaction()
                     const saveMasterData = await saveCompanyMaster(companyinfo, req.body.email)
+                    await transaction.commit()
                     const sql3 = `UPDATE recuiterdata SET companyinfo = '${saveMasterData?.dataValues?.id}',companyLogo = '${req.body.companyLogo}' ,stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
@@ -285,7 +288,12 @@ router.post('/createprofile', function (req, res, next) {
 
                     })
                 } else if (req.body.stage == 'jobdetail') {
+                    const transaction = await sequelize.transaction()
                     const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
+                    await transaction.commit()
+                    const transaction1 = await sequelize.transaction();
+            const allJobPosted = await JobMaster.findAll({where: {companyEmail: req.body.email}})
+            await transaction1.commit()
                     const sql3 = `UPDATE recuiterdata SET jobdetail = '${jobdetail}',stage = '${req.body.stage}', id = (SELECT @LastUpdateID := id) WHERE email = '${req.body.email}';
                     `;
                     con.query(sql3, null, function (err, result) {
@@ -296,12 +304,14 @@ router.post('/createprofile', function (req, res, next) {
                         } else {
                           
                             CVResult.getJobPostProfile(req.body.email)
-                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated', jobMasterId: saveJobMasterData?.dataValues?.id });
+                            res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated', jobMasterId: saveJobMasterData?.dataValues?.id, allPostedJob:allJobPosted });
                         }
                     })
                 } else if (req.body.stage == 'updated') {
                    // const saveMasterData = await saveCompanyMaster(companyinfo)
+                   const transaction = await sequelize.transaction()
                     const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
+                    await transaction.commit()
                     const sql3 = `UPDATE recuiterdata SET  jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
