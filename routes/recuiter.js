@@ -74,6 +74,7 @@ async function insertrecuiter(req, res) {
         password: req.body.password,
         otpstatus:'true',
         firebaseUID: req.body.uid,
+        deviceToken: req.body.deviceToken,
         isRecuiter: true,
         isCandidate: false,
     })
@@ -165,7 +166,7 @@ router.post('/validateotp', function (req, res, next) {
 });
 
 router.post('/updateFirebaseUId', function (req, res, next) {
-    var sql = `UPDATE users SET firebaseUID = '${req.body.uid}' WHERE email = '${req.body.email}'`
+    var sql = `UPDATE users SET deviceToken = '${req.body.deviceToken}' WHERE email = '${req.body.email}'`
 
     con.query(sql,null, function (err, result) {
         if (err) throw err;

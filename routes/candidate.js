@@ -68,6 +68,7 @@ async function insertcandidate(req, res) {
             password: req.body.password,
             otpstatus:'true',
             firebaseUID: req.body.uid,
+            deviceToken: req.body.deviceToken,
             isRecuiter: false,
             isCandidate: true
         })

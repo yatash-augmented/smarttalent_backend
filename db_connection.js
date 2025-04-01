@@ -129,7 +129,7 @@ JobMaster.init({
   jobLocationAddress: {type: DataTypes.TEXT},
   category: {type: DataTypes.STRING(1234)},
   experience: {type: DataTypes.STRING(1234)},
-  location: {type: DataTypes.STRING(1234)},
+  location: {type: DataTypes.TEXT},
   salary: {type: DataTypes.STRING(1234)},
   employmentType: {type: DataTypes.TEXT},
   requiredSkills: {type: DataTypes.TEXT},
@@ -161,6 +161,7 @@ Users.init({
   password: {type: DataTypes.STRING(1234)},
   otpstatus: {type: DataTypes.STRING(1234)},
   firebaseUID: {type: DataTypes.STRING(1234)},
+  deviceToken:{type: DataTypes.STRING(1234)},
   isCandidate: {type: DataTypes.BOOLEAN},
   isRecuiter: {type: DataTypes.BOOLEAN}
 }, { sequelize, modelName: 'Users', tableName: 'users' });
