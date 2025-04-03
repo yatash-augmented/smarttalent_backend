@@ -28,7 +28,7 @@ const sendNotification = async(uId,token, notificationHeader, notificationMasg)=
         //topic: uId, // Specify the topic name
         ...uid_tokens
     };
-
+//console.log(message)
 
     const response = await firebase.messaging().send(message);
     console.log("response",response)
@@ -69,6 +69,7 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
         await transaction1.commit();
     
         const transaction2 = await sequelize.transaction();
+       // console.log("userData.deviceToken",selctedData)
         const matchedData = await MatchedData.create(
             {
                 recruiterEmail: recruiterEmail,
@@ -97,7 +98,7 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
             const comapnyMater =   await ComapnyMater.findOne({where:{companyEmail: recruiterEmail}})
             await transaction1.commit();
             console.log("selctedData.firebaseUID",selctedData.firebaseUID)
-            await sendNotification(selctedData.firebaseUID,userData.deviceToken, `Hello ${selctedData.firstname}`, `${comapnyMater.companyName} S'intéresse à votre profil, vous pouvez discuter avec ${userData.firstname} Pour la suite du processus`)
+            await sendNotification(selctedData.firebaseUID,selctedData.deviceToken, `Hello ${selctedData.firstname}`, `${comapnyMater.companyName} S'intéresse à votre profil, vous pouvez discuter avec ${userData.firstname} Pour la suite du processus`)
         }
         
         res.status(200).json({ success: true, matchedData });
