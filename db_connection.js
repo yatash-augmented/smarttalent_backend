@@ -115,9 +115,10 @@ ComapnyMater.init({
   compayEmployeeCount: {type: DataTypes.STRING(1234)},
   siren: {type: DataTypes.STRING(1234)},
   companyDescription: { type: DataTypes.TEXT },
-  companyServiceType: { type: DataTypes.TEXT },
+  companyServiceType: { type: DataTypes.JSON },
   companyVideoURl: { type: DataTypes.TEXT },
   companyAddress: {type: DataTypes.TEXT},
+  companyWebsite: {type: DataTypes.STRING(1234)},
   companyEmail: {type: DataTypes.TEXT}
 }, { sequelize, modelName: 'ComapnyMater', tableName: 'company_master' });
 //.........................JOB Master.............................
@@ -237,8 +238,6 @@ MatchedData.init({
   indivisual_score: {type: DataTypes.TEXT},
   actionUser: {type: DataTypes.STRING(1234)}
 }, { sequelize, modelName: 'MatchedData', tableName: 'match_making_Data' });
-
-CandidateData.belongsTo(Users, { foreignKey: "email" });
 // Sync database
 sequelize.sync({ alter: false })
     .then(() => console.log('Database synchronized'))

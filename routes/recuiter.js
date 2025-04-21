@@ -355,11 +355,18 @@ router.post('/getprofile', function (req, res, next) {
             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
         } else {
             console.log("getprofile",result)
+            if(result.length>0){
             const transaction = await sequelize.transaction();
             const allJobPosted = await JobMaster.findAll({where: {companyEmail: req.body.email}})
             await transaction.commit()
-            res.status(200).json({ success: true, message: 'Data get Successfully.', result: result, allPostedJob: allJobPosted});
-         
+            const transaction1 = await sequelize.transaction();
+            const companyMaster = await ComapnyMater.findAll({where: {id: result[0].companyinfo}})
+            await transaction1.commit()
+            res.status(200).json({ success: true, message: 'Data get Successfully.', result: result, allPostedJob: allJobPosted, companyDetails: companyMaster});
+            }
+            else{
+                res.status(200).json({ success: true, message: 'Data get Successfully.', result: []});  
+            }
         }
     })
 
@@ -461,8 +468,9 @@ const saveCompanyMaster = async (companyInfo, email) => {
             "companyNumber":data.phoneNumber || null,
             "compayEmployeeCount":data.companySize,
             "companyDescription":data.description,
-            "companyServiceType":data.sectors[0],
-            "companyVideoURl":data.logo,
+            "companyServiceType":data.sectors,
+            "companyWebsite": data.website,
+            "companyVideoURl":data.companyLogo,
             "siren": data.siren,
             "companyAddress":data.companyAddress || null,
             "companyEmail": email}, { transaction });
