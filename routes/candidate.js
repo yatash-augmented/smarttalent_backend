@@ -273,7 +273,7 @@ router.post('/createprofile', function (req, res, next) {
 
                     })
                 } else if (req.body.stage == 'search') {
-                    const sql3 = `UPDATE candidatedata SET position = '${position}',sector = '${sector}',location = '${location}',workmode = '${workmode}',stage = '${req.body.stage}' WHERE email = ?`;
+                    const sql3 = `UPDATE candidatedata SET position = '${position}',sector = '${sector}',location = '${location}',workmode = '${workmode}',stage = '${req.body.stage}', jobtitle = '${req.body.jobtitle}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
                             // console.log('work mode error : ',err);

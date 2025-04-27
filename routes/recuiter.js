@@ -290,7 +290,7 @@ router.post('/createprofile', function (req, res, next) {
                     })
                 } else if (req.body.stage == 'jobdetail') {
                     const transaction = await sequelize.transaction()
-                    const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
+                    const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email, req.body.id)
                     await transaction.commit()
                     const transaction1 = await sequelize.transaction();
             const allJobPosted = await JobMaster.findAll({where: {companyEmail: req.body.email}})
@@ -311,7 +311,7 @@ router.post('/createprofile', function (req, res, next) {
                 } else if (req.body.stage == 'updated') {
                    // const saveMasterData = await saveCompanyMaster(companyinfo)
                    const transaction = await sequelize.transaction()
-                    const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
+                    const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email, req.body.id)
                     await transaction.commit()
                     const sql3 = `UPDATE recuiterdata SET  jobdetail = '${jobdetail}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
@@ -326,7 +326,7 @@ router.post('/createprofile', function (req, res, next) {
             } else {
                 // console.log('createprofile :2 ');
                 const saveMasterData = await saveCompanyMaster(companyinfo, req.body.email)
-                const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email)
+                const saveJobMasterData = await saveJobMaster(jobdetail, req.body.email, req.body.id)
                 var sql = `INSERT INTO recuiterdata (email,companyinfo, jobdetail, stage ) VALUES ('${req.body.email}','${saveMasterData.dataValues.id}','${jobdetail}', '${req.body.stage}')`;
 
                 con.query(sql,null, async function (err, result) {
@@ -406,6 +406,18 @@ const compressVideo = async (inputPath, outputPath) => {
     
     res.status(200).json({ success: true, message: 'err' }); 
 })
+
+router.post('/SkipvideoRecording', async(req, res, next) => {
+    const sql3 = `UPDATE recuiterdata SET stage = 'updated' WHERE email = ?`;
+    con.query(sql3, [req.body.email], function (err, result) {
+        if (err) {
+            res.status(400).json({ success: false, message: err });
+        } else {
+            res.status(200).json({ success: true, message: 'Video Save Successfully.', stage: 'updated' });
+        }
+    })
+})
+
   /* POST candidate Dashboard. */
 router.post('/savevideo', upload.single('profileimage'), async(req, res, next) => {
     const outputPath = __basedir+`/public/uploads${req.file.path.split('compressed')[1]}`;
@@ -461,9 +473,28 @@ const saveCompanyMaster = async (companyInfo, email) => {
     const transaction = await sequelize.transaction();
     try {
         const data = JSON.parse(companyInfo);
-        
-
-        const returnData = await ComapnyMater.create({
+        const existingCompany = await ComapnyMater.findOne({
+            where: { companyEmail: email },
+            transaction
+        });
+        let returnData;
+        if (existingCompany) {
+            // Update the existing record
+            await existingCompany.update({
+                companyName: data.companyName,
+                companyNumber: data.phoneNumber || null,
+                compayEmployeeCount: data.companySize,
+                companyDescription: data.description,
+                companyServiceType: data.sectors,
+                companyWebsite: data.website,
+                companyVideoURl: data.companyLogo,
+                siren: data.siren,
+                companyAddress: data.companyAddress || null
+            }, { transaction });
+    
+            returnData = existingCompany;
+        } else {
+         returnData = await ComapnyMater.create({
             "companyName":data.companyName,
             "companyNumber":data.phoneNumber || null,
             "compayEmployeeCount":data.companySize,
@@ -474,7 +505,7 @@ const saveCompanyMaster = async (companyInfo, email) => {
             "siren": data.siren,
             "companyAddress":data.companyAddress || null,
             "companyEmail": email}, { transaction });
-            
+         }  
          await transaction.commit();
         return returnData
     }
@@ -484,37 +515,84 @@ logging.error(`Error saving company data to database: ${error}`);
     }
 }
 
-const saveJobMaster = async (jobRequirment, companyId) => {
+const saveJobMaster = async (jobRequirment, companyId, jobId) => {
     const transaction = await sequelize.transaction();
     try {
-        
         const data = JSON.parse(jobRequirment);
-        console.log('data...',data)
-        if(!data.category){
-            return
-        }
-        
+        console.log('data...', data);
 
-        const returnData = await JobMaster.create({
-           "category":data.category,
-               "experience":data.experience,
-            "location":data.location,
-            "salary":data.salary,
-            "employmentType":data.employmentType.toString(),
-             "requiredSkills":data.requiredSkills.toString(),
-             "recommendedSkills":data.recommendedSkills.toString(),
-             "jobName":data.jobName || null,
-             "jobDescription":jobRequirment || null,
-             "jobVideoURl":data.jobVideoURl || null,
-             "jobLocationAddress":data.jobLocationAddress || null,
-             "companyEmail": companyId,
-            },{ transaction });
-         await transaction.commit();
-        return returnData
-    }
-    catch(error){
+        if (!data.category) {
+            return;
+        }
+
+        let returnData;
+
+        if (jobId) {
+            // Check if a job with the given ID exists
+            const existingJob = await JobMaster.findOne({
+                where: { id: jobId },
+                transaction
+            });
+
+            if (existingJob) {
+                // Update the existing job
+                await existingJob.update({
+                    category: data.category,
+                    experience: data.experience,
+                    location: data.location,
+                    salary: data.salary,
+                    employmentType: data.employmentType.toString(),
+                    requiredSkills: data.requiredSkills.toString(),
+                    recommendedSkills: data.recommendedSkills.toString(),
+                    jobName: data.jobName || null,
+                    jobDescription: jobRequirment || null,
+                    jobVideoURl: data.jobVideoURl || null,
+                    jobLocationAddress: data.jobLocationAddress || null,
+                    companyEmail: companyId
+                }, { transaction });
+
+                returnData = existingJob;
+            } else {
+                // No existing job found, create a new one
+                returnData = await JobMaster.create({
+                    category: data.category,
+                    experience: data.experience,
+                    location: data.location,
+                    salary: data.salary,
+                    employmentType: data.employmentType.toString(),
+                    requiredSkills: data.requiredSkills.toString(),
+                    recommendedSkills: data.recommendedSkills.toString(),
+                    jobName: data.jobName || null,
+                    jobDescription: jobRequirment || null,
+                    jobVideoURl: data.jobVideoURl || null,
+                    jobLocationAddress: data.jobLocationAddress || null,
+                    companyEmail: companyId
+                }, { transaction });
+            }
+        } else {
+            // If no jobId is provided, create a new job
+            returnData = await JobMaster.create({
+                category: data.category,
+                experience: data.experience,
+                location: data.location,
+                salary: data.salary,
+                employmentType: data.employmentType.toString(),
+                requiredSkills: data.requiredSkills.toString(),
+                recommendedSkills: data.recommendedSkills.toString(),
+                jobName: data.jobName || null,
+                jobDescription: jobRequirment || null,
+                jobVideoURl: data.jobVideoURl || null,
+                jobLocationAddress: data.jobLocationAddress || null,
+                companyEmail: companyId
+            }, { transaction });
+        }
+
+        await transaction.commit();
+        return returnData;
+
+    } catch (error) {
         await transaction.rollback();
-logging.error(`Error saving company data to database: ${error}`);
+        logging.error(`Error saving job data to database: ${error}`);
     }
 }
 

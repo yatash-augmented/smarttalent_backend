@@ -177,6 +177,7 @@ CandidateData.init({
   location: {type: DataTypes.TEXT},
   workmode: {type: DataTypes.TEXT},
   selectedskill: {type: DataTypes.TEXT},
+  jobtitle: {type: DataTypes.STRING(1234)},
   experience: {type: DataTypes.TEXT},
   degree: {type: DataTypes.TEXT},
   video: {type: DataTypes.STRING(1234)},
