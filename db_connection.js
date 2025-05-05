@@ -239,6 +239,17 @@ MatchedData.init({
   indivisual_score: {type: DataTypes.TEXT},
   actionUser: {type: DataTypes.STRING(1234)}
 }, { sequelize, modelName: 'MatchedData', tableName: 'match_making_Data' });
+
+class Department_City extends Model {}
+Department_City.init({
+  depId: {type: DataTypes.STRING(1234)},
+  city: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'Department_City', tableName: 'department_city' });
+
+class Departments extends Model {}
+Departments.init({
+  department: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'Departments', tableName: 'departments' });
 // Sync database
 sequelize.sync({ alter: false })
     .then(() => console.log('Database synchronized'))
@@ -266,5 +277,7 @@ module.exports = {
   JobSector,
   Skills,
   SkillMaster,
-  MatchedData
+  MatchedData,
+  Departments,
+  Department_City
 }

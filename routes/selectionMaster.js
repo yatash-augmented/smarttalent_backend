@@ -9,7 +9,9 @@ const {
     SalaryRange,
     JobSector,
     Skills,
-    SkillMaster
+    SkillMaster,
+    Departments,
+    Department_City
   } = require('../db_connection')
 
 
@@ -190,4 +192,21 @@ await transaction.commit()
    res.status(200).json({ success: true, masters: masterData });
 })
 
-module.exports = router;
+router.get('/getDepartmentData',async(req, res, next) => {
+  const transaction = await sequelize.transaction();
+  const reasonCityData = await Departments.findAll()
+  await transaction.commit()
+  res.status(200).json({ success: true, DepartmentMaster: reasonCityData });
+})
+
+router.get('/getDepartmentCity',async(req, res, next) => {
+  const {
+    depIds
+} = req.query
+  const transaction = await sequelize.transaction();
+  const reasonCityData = await Department_City.findAll({where: {depId: depIds}})
+  await transaction.commit()
+  res.status(200).json({ success: true, DepartmentCity: reasonCityData });
+})
+
+module.exports = router; 
