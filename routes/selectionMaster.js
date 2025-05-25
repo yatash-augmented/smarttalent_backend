@@ -194,7 +194,9 @@ await transaction.commit()
 
 router.get('/getDepartmentData',async(req, res, next) => {
   const transaction = await sequelize.transaction();
-  const reasonCityData = await Departments.findAll()
+  const reasonCityData = await Departments.findAll({
+    attributes: ['id', 'department'],
+  })
   await transaction.commit()
   res.status(200).json({ success: true, DepartmentMaster: reasonCityData });
 })
@@ -203,8 +205,13 @@ router.get('/getDepartmentCity',async(req, res, next) => {
   const {
     depIds
 } = req.query
+const ids = depIds || []
   const transaction = await sequelize.transaction();
-  const reasonCityData = await Department_City.findAll({where: {depId: depIds}})
+  const reasonCityData = await Department_City.findAll({
+    attributes: ['depId', 'city'],
+    where: {depId: {
+    [Op.in]: ids.split(',')
+  }}})
   await transaction.commit()
   res.status(200).json({ success: true, DepartmentCity: reasonCityData });
 })

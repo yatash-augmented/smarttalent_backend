@@ -135,7 +135,8 @@ JobMaster.init({
   employmentType: {type: DataTypes.TEXT},
   requiredSkills: {type: DataTypes.TEXT},
   recommendedSkills: {type: DataTypes.TEXT},
-  companyEmail: {type: DataTypes.STRING(1234)}
+  companyEmail: {type: DataTypes.STRING(1234)},
+  selectedDepartment: {type: DataTypes.TEXT}
 }, { sequelize, modelName: 'JobMaster', tableName: 'job_master' });
 
 
@@ -182,7 +183,8 @@ CandidateData.init({
   degree: {type: DataTypes.TEXT},
   video: {type: DataTypes.STRING(1234)},
   stage: {type: DataTypes.STRING(1234)},
-  compiledCandidateDetails: {type: DataTypes.TEXT}
+  compiledCandidateDetails: {type: DataTypes.TEXT},
+  selectedDepartment: {type: DataTypes.TEXT}
 }, { sequelize, modelName: 'CandidateData', tableName: 'candidatedata' });
 
 class RegionCity extends Model {}

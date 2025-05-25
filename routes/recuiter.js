@@ -295,7 +295,7 @@ router.post('/createprofile', function (req, res, next) {
                     const transaction1 = await sequelize.transaction();
             const allJobPosted = await JobMaster.findAll({where: {companyEmail: req.body.email}})
             await transaction1.commit()
-                    const sql3 = `UPDATE recuiterdata SET jobdetail = '${jobdetail}',stage = '${req.body.stage}', id = (SELECT @LastUpdateID := id) WHERE email = '${req.body.email}';
+                    const sql3 = `UPDATE recuiterdata SET stage = '${req.body.stage}', id = (SELECT @LastUpdateID := id) WHERE email = '${req.body.email}';
                     `;
                     con.query(sql3, null, function (err, result) {
                         if (err) {
@@ -543,6 +543,7 @@ const saveJobMaster = async (jobRequirment, companyId, jobId) => {
                     salary: data.salary,
                     employmentType: data.employmentType.toString(),
                     requiredSkills: data.requiredSkills.toString(),
+                    selectedDepartment: data.selectedDepatment,
                     recommendedSkills: data.recommendedSkills.toString(),
                     jobName: data.jobName || null,
                     jobDescription: jobRequirment || null,
@@ -561,6 +562,7 @@ const saveJobMaster = async (jobRequirment, companyId, jobId) => {
                     salary: data.salary,
                     employmentType: data.employmentType.toString(),
                     requiredSkills: data.requiredSkills.toString(),
+                    selectedDepartment: data.selectedDepatment,
                     recommendedSkills: data.recommendedSkills.toString(),
                     jobName: data.jobName || null,
                     jobDescription: jobRequirment || null,
