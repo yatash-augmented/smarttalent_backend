@@ -233,9 +233,7 @@ router.get('/getDepartmentCity', async (req, res, next) => {
     res.status(200).json({ success: true, DepartmentCity: reasonCityData });
 
   } catch (error) {
-    console.error('Error in /getDepartmentCity:', error);
-    logError('Error in /getDepartmentCity',error)
-    await transaction.rollback();
+     await transaction.commit();
     res.status(500).json({ success: false, message: 'Something went wrong', error: error.message });
   }
 });
@@ -269,37 +267,35 @@ router.get('/getDepartmentCityPagination', async (req, res, next) => {
     res.status(200).json({ success: true, DepartmentCity: reasonCityData });
 
   } catch (error) {
-    console.error('Error in /getDepartmentCityPagination:', error);
-    logError('Error in /getDepartmentCityPagination',error)
-    await transaction.rollback();
+    await transaction.commit();
     res.status(500).json({ success: false, message: 'Failed to fetch data', error: error.message });
   }
 });
 
-router.get('/getCitySearch', async (req, res, next) => {
-  const { searchText } = req.query;
+// router.get('/getCitySearch', async (req, res, next) => {
+//   const { searchText } = req.query;
 
-  if (!searchText) {
-    return res.status(400).json({ success: false, message: 'searchText is required' });
-  }
+//   if (!searchText) {
+//     return res.status(400).json({ success: false, message: 'searchText is required' });
+//   }
 
-  try {
-    const reasonCityData = await Department_City.findAll({
-      attributes: ['depId', 'city'],
-      where: {
-        city: {
-          [Op.like]: `%${searchText}%`
-        }
-      },
-      limit: 50 // Optional: add limit to avoid overwhelming result
-    });
+//   try {
+//     const reasonCityData = await Department_City.findAll({
+//       attributes: ['depId', 'city'],
+//       where: {
+//         city: {
+//           [Op.like]: `%${searchText}%`
+//         }
+//       },
+//       limit: 50 // Optional: add limit to avoid overwhelming result
+//     });
 
-    res.status(200).json({ success: true, DepartmentCity: reasonCityData });
-  } catch (error) {
-    console.error('Error in /getCitySearch:', error);
-    logError('Error in /getCitySearch',error)
-    res.status(500).json({ success: false, message: 'Failed to fetch city data', error: error.message });
-  }
-});
+//     res.status(200).json({ success: true, DepartmentCity: reasonCityData });
+//   } catch (error) {
+//     console.error('Error in /getCitySearch:', error);
+//     logError('Error in /getCitySearch',error)
+//     res.status(500).json({ success: false, message: 'Failed to fetch city data', error: error.message });
+//   }
+// });
 
-module.exports = router; 
+// module.exports = router; 
