@@ -296,6 +296,7 @@ router.post('/createprofile', function (req, res, next) {
                     const sql3 = `UPDATE candidatedata SET experience = '${experience}',stage = '${req.body.stage}' WHERE email = ?`;
                     con.query(sql3, [req.body.email], function (err, result) {
                         if (err) {
+                            console.log(err)
                             res.status(400).json({ success: false, message: 'An unexpected error occurred. Please try again later.' });
                         } else {
                             res.status(200).json({ success: true, message: 'Data Saved Successfully.', stage: 'updated' });

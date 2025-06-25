@@ -252,6 +252,12 @@ class Departments extends Model {}
 Departments.init({
   department: {type: DataTypes.STRING(1234)},
 }, { sequelize, modelName: 'Departments', tableName: 'departments' });
+
+class ErrorLog extends Model {}
+ErrorLog.init({
+  errorLevel: {type: DataTypes.STRING(1234)},
+  errorMasg: {type: DataTypes.STRING(1234)},
+}, { sequelize, modelName: 'ErrorLog', tableName: 'errologs' });
 // Sync database
 sequelize.sync({ alter: false })
     .then(() => console.log('Database synchronized'))
@@ -281,5 +287,6 @@ module.exports = {
   SkillMaster,
   MatchedData,
   Departments,
-  Department_City
+  Department_City,
+  ErrorLog
 }
