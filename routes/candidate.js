@@ -175,7 +175,7 @@ router.post('/login', async function (req, res, next) {
             if (result[0].password == req.body.password) {
                 if (result[0].otpstatus == 'true') {
                     const transaction = await sequelize.transaction();
-                    Users.update({isCandidate: true, isRecuiter: false}, {where: {email: req.body.email}})
+                    Users.update({isCandidate: true, isRecuiter: false,deviceToken:req.body.deviceToken}, {where: {email: req.body.email}})
                     await transaction.commit();
                     res.json({ success: true, message: 'Login Successfully', user: result });
                 } else {

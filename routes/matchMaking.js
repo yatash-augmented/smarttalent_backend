@@ -53,6 +53,7 @@ router.post('/sendNotification', async function (req, res, next) {
 })
 
 router.post('/saveMatchedDetails', async function (req, res, next) {
+    console.log(req.body)
     const { recruiterEmail, candidateEmail, totalScore, indivisualScore, selection_status, jobId, role } = req.body
    
     if (!recruiterEmail || !candidateEmail || !totalScore ) {
@@ -97,7 +98,7 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
             const transaction1 = await sequelize.transaction();
             const comapnyMater =   await ComapnyMater.findOne({where:{companyEmail: recruiterEmail}})
             await transaction1.commit();
-            console.log("selctedData.firebaseUID",selctedData.firebaseUID)
+            console.log("selctedData.firebaseUID1",selctedData.firebaseUID)
             await sendNotification(selctedData.firebaseUID,selctedData.deviceToken, `Hello ${selctedData.firstname}`, `${comapnyMater.companyName} S'intéresse à votre profil, vous pouvez discuter avec ${userData.firstname} Pour la suite du processus`)
         }
         
