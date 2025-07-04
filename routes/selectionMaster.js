@@ -196,6 +196,7 @@ router.get('/getDepartmentData',async(req, res, next) => {
   const transaction = await sequelize.transaction();
   const reasonCityData = await Departments.findAll({
     attributes: ['id', 'department'],
+    order: [['department', 'ASC']], 
   })
   await transaction.commit()
   res.status(200).json({ success: true, DepartmentMaster: reasonCityData });

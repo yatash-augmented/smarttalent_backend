@@ -239,7 +239,8 @@ MatchedData.init({
   total_score: {type: DataTypes.STRING(1234)},
   selection_status:{type: DataTypes.TINYINT},
   indivisual_score: {type: DataTypes.TEXT},
-  actionUser: {type: DataTypes.STRING(1234)}
+  actionUser: {type: DataTypes.STRING(1234)},
+  end_chat: {type: DataTypes.BOOLEAN,defaultValue:false}
 }, { sequelize, modelName: 'MatchedData', tableName: 'match_making_Data' });
 
 class Department_City extends Model {}

@@ -8,10 +8,11 @@ const {
     MatchedData,
     Users,
     JobMaster,
-    ComapnyMater
+    ComapnyMater,
+    CandidateData
 } = require('../db_connection')
 
-const sendNotification = async(uId,token, notificationHeader, notificationMasg)=>{
+const sendNotification = async(uId,token, notificationHeader, notificationMasg,data)=>{
      const uid_tokens = {}
      if(token){
         uid_tokens.token = token
@@ -25,6 +26,7 @@ const sendNotification = async(uId,token, notificationHeader, notificationMasg)=
             title: notificationHeader,
             body: notificationMasg,
         },
+  data: data,
         //topic: uId, // Specify the topic name
         ...uid_tokens
     };
@@ -36,13 +38,13 @@ const sendNotification = async(uId,token, notificationHeader, notificationMasg)=
 
 router.post('/sendNotification', async function (req, res, next) {
     try {
-        const { uId, notificationHeader, notificationMasg } = req.body
+        const { uId, notificationHeader, text } = req.body
        // const users = await Users.findOne({ where: { email: userEmail } })
         // if (!users?.firebaseUID) {
         //     res.status(400).json({ success: false, masg: 'User Firebase UID not available' });
         // }
       //  console.log('users.firebaseUID', users)
-      await sendNotification(uId,null, notificationHeader, notificationMasg )
+      await sendNotification(uId,null, notificationHeader, text,{} )
         console.log('Notification sent successfully:', response);
         res.status(200).json({ success: true });
 
@@ -52,9 +54,35 @@ router.post('/sendNotification', async function (req, res, next) {
     }
 })
 
+router.post('/closeChat', async function (req, res, next) {
+    const { recruiterEmail, candidateEmail, role } = req.body
+     if (!recruiterEmail || !candidateEmail ) {
+        res.status(400).json({ success: false, message: 'Please add all required data..' });
+        return
+    }
+      try {
+        
+        const transaction = await sequelize.transaction();
+            const matchedData = await MatchedData.update({ end_chat: true },
+        { where: { 
+            recruiterEmail: recruiterEmail,
+            candidateEmail: candidateEmail,
+            actionUser: role === 'candidate' ? '2' : '1',
+
+        } })
+        
+        
+        await transaction.commit();
+        res.status(200).json({ success: true, matchedData });
+    }
+    catch(err){
+        res.status(400).json({ success: false, message: err });
+    }
+})
+
 router.post('/saveMatchedDetails', async function (req, res, next) {
     console.log(req.body)
-    const { recruiterEmail, candidateEmail, totalScore, indivisualScore, selection_status, jobId, role } = req.body
+    const { recruiterEmail, candidateEmail, totalScore, indivisualScore, selection_status, jobId, role,shareId } = req.body
    
     if (!recruiterEmail || !candidateEmail || !totalScore ) {
         res.status(400).json({ success: false, message: 'Please add all required data..' });
@@ -81,25 +109,38 @@ router.post('/saveMatchedDetails', async function (req, res, next) {
                 selectedUserType: selctedData.isCandidate ? '2' : '1',
                 jobId:jobId || null,
                 selection_status: selection_status,
-                actionUser: role === 'candidate' ? '2' : '1'
+                actionUser: role === 'candidate' ? '2' : '1',
+                end_chat:false,
             }
         )
         await transaction2.commit();
-
+const selectedData = {
+    screen: 'Home',
+    id: shareId+'',
+  }
         if(role === 'candidate' && selection_status === 1){
             const transaction = await sequelize.transaction();
           const jobMaster =   await JobMaster.findOne({where:{id: jobId}})
           const postJobDetail = JSON.parse(jobMaster.jobDescription)
           await transaction.commit();
-           await sendNotification(userData.firebaseUID,userData.deviceToken, `Hello ${userData.firstname}`, `${selctedData.firstname} S'intéresse à l'offre d'emploi que vous avez publiée ${postJobDetail.category}`)
+          const transaction1 = await sequelize.transaction();
+           const candidateID = await CandidateData.findOne({where:{email: candidateEmail}})
+            await transaction1.commit();
+            selectedData.id = candidateID.id+''
+            console.log(selectedData)
+           await sendNotification(userData.firebaseUID,userData.deviceToken, `Hello ${userData.firstname}`, `${selctedData.firstname} S'intéresse à l'offre d'emploi que vous avez publiée ${postJobDetail.category}`,selectedData)
         }
         else if(selection_status === 1) {
             
             const transaction1 = await sequelize.transaction();
             const comapnyMater =   await ComapnyMater.findOne({where:{companyEmail: recruiterEmail}})
             await transaction1.commit();
+            const transaction2 = await sequelize.transaction();
+            const jobMaster =   await JobMaster.findOne({where:{companyEmail: recruiterEmail}})
+            await transaction2.commit();
+            selectedData.id = jobMaster.id+''
             console.log("selctedData.firebaseUID1",selctedData.firebaseUID)
-            await sendNotification(selctedData.firebaseUID,selctedData.deviceToken, `Hello ${selctedData.firstname}`, `${comapnyMater.companyName} S'intéresse à votre profil, vous pouvez discuter avec ${userData.firstname} Pour la suite du processus`)
+            await sendNotification(selctedData.firebaseUID,selctedData.deviceToken, `Hello ${selctedData.firstname}`, `${comapnyMater.companyName} S'intéresse à votre profil, vous pouvez discuter avec ${userData.firstname} Pour la suite du processus`,selectedData)
         }
         
         res.status(200).json({ success: true, matchedData });
@@ -122,12 +163,12 @@ router.post('/getCandiateMatchedDetails', async function (req, res, next) {
         let selctedData = []
         if (userData.isCandidate) {
             const transaction = await sequelize.transaction();
-            selctedData = await MatchedData.findAll({ where: { candidateEmail: userEmail, selection_status: 1, } })
+            selctedData = await MatchedData.findAll({ where: { candidateEmail: userEmail, selection_status: 1, end_chat: 0 } })
             await transaction.commit();
         }
         else {
             const transaction = await sequelize.transaction();
-            selctedData = await MatchedData.findAll({ where: { recruiterEmail: userEmail, selection_status: 1, } })
+            selctedData = await MatchedData.findAll({ where: { recruiterEmail: userEmail, selection_status: 1, end_chat: 0} })
             await transaction.commit();
         }
 const dataMatchedCandidateRecuiter = []
@@ -141,15 +182,22 @@ const dataMatchedCandidateRecuiter = []
             const transaction = await sequelize.transaction();
             const users = await Users.findOne({ where: { email: userData.isCandidate ? selctedData[i].recruiterEmail : selctedData[i].candidateEmail } })
             await transaction.commit();
+             let visible = false
             if(matched){
+                console.log("matched",matched)
                 MatchedDataDetails.forEach((data,idx) =>{
                     if(`${data.matchedData.recruiterEmail}_${data.matchedData.candidateEmail}` === `${selctedData[i].recruiterEmail}_${selctedData[i].candidateEmail}`){
-                       
-                        data['visible'] = false
+                       data['matched'] = true
                     }
                 })
             }
-            MatchedDataDetails.push({ matchedData: selctedData[i], userData: users, "matched": matched, visible: true })
+             if(userData.isCandidate && selctedData[i].actionUser === '2' ){
+                visible = true
+            }
+            else if(userData.isRecuiter && selctedData[i].actionUser === '1' ){
+                visible = true
+            }
+            MatchedDataDetails.push({ matchedData: selctedData[i], userData: users,visible:visible,matched:matched  })
         }
        
         res.status(200).json({ success: true, MatchedDataDetails });
