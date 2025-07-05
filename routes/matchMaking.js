@@ -67,7 +67,7 @@ router.post('/closeChat', async function (req, res, next) {
         { where: { 
             recruiterEmail: recruiterEmail,
             candidateEmail: candidateEmail,
-            actionUser: role === 'candidate' ? '2' : '1',
+            actionUser: role === 'applicant' ? '2' : '1',
 
         } })
         
@@ -191,10 +191,10 @@ const dataMatchedCandidateRecuiter = []
                     }
                 })
             }
-             if(userData.isCandidate && selctedData[i].actionUser === '2' ){
+             if(userData.isCandidate && selctedData[i].actionUser == '2' ){
                 visible = true
             }
-            else if(userData.isRecuiter && selctedData[i].actionUser === '1' ){
+            else if(userData.isRecuiter && selctedData[i].actionUser == '1' ){
                 visible = true
             }
             MatchedDataDetails.push({ matchedData: selctedData[i], userData: users,visible:visible,matched:matched  })
