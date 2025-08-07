@@ -8,6 +8,26 @@ const logging = require('loglevel');
 const { firebase } = require('./firebase')
 const ffmpeg = require("fluent-ffmpeg");
 const fs = require('fs')
+const {jwtDecode} = require('jwt-decode')
+const { OAuth2Client } = require('google-auth-library');    
+const client = new OAuth2Client('162801726700-iiu2m1j8gpbm3l9uhcnrdddqt4i8rrsp.apps.googleusercontent.com');
+
+async function verifyGoogleToken(idToken) {
+  const ticket = await client.verifyIdToken({
+    idToken,
+    audience: '162801726700-iiu2m1j8gpbm3l9uhcnrdddqt4i8rrsp.apps.googleusercontent.com', // Must match clientId used in your frontend
+  });
+
+  const payload = ticket.getPayload();
+  const userid = payload['sub']; // Unique Google user ID
+
+  return {
+    email: payload.email,
+    name: payload.name,
+    picture: payload.picture,
+    googleId: userid,
+  };
+}
 const { 
     sequelize,
     ComapnyMater,
@@ -30,6 +50,73 @@ const storage = multer.diskStorage({
 })
 const upload = multer({ storage: storage })
 /* GET home page. */
+
+
+router.post('/appleLogin', async (req, res) => {
+  const { idToken } = req.body;
+    
+  try {
+    const userData = jwtDecode(idToken)
+    //const userData = await verifyGoogleToken(idToken);
+
+    var sql = `Select * from users where email = '${userData.email}'`;
+
+    con.query(sql,null, async function (err, result) {
+        if (err) throw err;
+        console.log("Result: " + JSON.stringify(result));
+        if (result.length > 0) {
+                if (result[0].otpstatus == 'true') {
+                    const transaction = await sequelize.transaction()
+                    Users.update({isCandidate: req.body.isCandidate, isRecuiter: req.body.isRecuiter, deviceToken:req.body.deviceToken}, {where: {email: userData.email}})
+                    await transaction.commit()
+                    res.json({ success: true, message: 'Login Successfully', user: result });
+                } else {
+                    res.status(400).json({ success: false, message: 'No account found with the provided details. Please check your email.' });
+                }
+           
+
+        } else {
+            res.status(400).json({ success: false, message: 'The email you entered is incorrect. Please try again.' });
+        }
+    });
+  } catch (error) {
+    console.error('Google auth error:', error);
+    res.status(401).json({ success: false, message: 'Invalid Google ID Token' });
+  }
+});
+
+
+router.post('/googleLogin', async (req, res) => {
+  const { idToken } = req.body;
+
+  try {
+    const userData = await verifyGoogleToken(idToken);
+
+    var sql = `Select * from users where email = '${userData.email}'`;
+
+    con.query(sql,null, async function (err, result) {
+        if (err) throw err;
+        console.log("Result: " + JSON.stringify(result));
+        if (result.length > 0) {
+                if (result[0].otpstatus == 'true') {
+                    const transaction = await sequelize.transaction()
+                    Users.update({isCandidate: req.body.isCandidate, isRecuiter: req.body.isRecuiter, deviceToken:req.body.deviceToken}, {where: {email: userData.email}})
+                    await transaction.commit()
+                    res.json({ success: true, message: 'Login Successfully', user: result });
+                } else {
+                    res.status(400).json({ success: false, message: 'No account found with the provided details. Please check your email.' });
+                }
+           
+
+        } else {
+            res.status(400).json({ success: false, message: 'The email you entered is incorrect. Please try again.' });
+        }
+    });
+  } catch (error) {
+    console.error('Google auth error:', error);
+    res.status(401).json({ success: false, message: 'Invalid Google ID Token' });
+  }
+});
 
 /* POST Recuiter Register. */
 router.post('/registration', function (req, res, next) {
@@ -72,7 +159,7 @@ async function insertrecuiter(req, res) {
         email: req.body.email,
         mobile: req.body.mobile,
         password: req.body.password,
-        otpstatus:'true',
+        otpstatus:req.body.socialLogin ? 'true': 'false',
         firebaseUID: req.body.uid,
         deviceToken: req.body.deviceToken,
         isRecuiter: true,
@@ -81,7 +168,12 @@ async function insertrecuiter(req, res) {
      
     await transaction.commit();
     console.log("dataUser",dataUser)
+    if(req.body.socialLogin){
+       res.status(200).json({ success: true, message: 'OTP Sent Sucessfully' });
+    }
+    else{
     otpsentfunction(req.body.email, res,)
+    }
 }
 catch(err){
     console.log('error',JSON.stringify(err))
@@ -187,7 +279,7 @@ router.post('/login', function (req, res, next) {
         if (err) throw err;
         console.log("Result: " + JSON.stringify(result));
         if (result.length > 0) {
-            if (result[0].password == req.body.password) {
+            if (result[0].password == req.body.password || req.body.isSocialLogin) {
                 if (result[0].otpstatus == 'true') {
                     const transaction = await sequelize.transaction()
                     Users.update({isCandidate: false, isRecuiter: true,deviceToken:req.body.deviceToken}, {where: {email: req.body.email}})

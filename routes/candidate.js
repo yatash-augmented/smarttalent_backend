@@ -66,7 +66,7 @@ async function insertcandidate(req, res) {
             email: req.body.email,
             mobile: req.body.mobile,
             password: req.body.password,
-            otpstatus:'true',
+            otpstatus:req.body.socialLogin ? 'true': 'false',
             firebaseUID: req.body.uid,
             deviceToken: req.body.deviceToken,
             isRecuiter: false,
@@ -75,7 +75,13 @@ async function insertcandidate(req, res) {
          
         await transaction.commit();
         console.log("dataUser",dataUser)
-        otpsentfunction(req.body.email, res,)
+         if(req.body.socialLogin){
+              res.status(200).json({ success: true, message: 'OTP Sent Sucessfully' });
+         }
+    else{
+    otpsentfunction(req.body.email, res,)
+    }
+        
     }
     catch(err){
         await transaction.rollback();
@@ -172,7 +178,7 @@ router.post('/login', async function (req, res, next) {
         if (err) throw err;
 
         if (result.length > 0) {
-            if (result[0].password == req.body.password) {
+            if (result[0].password == req.body.password || req.body.isSocialLogin) {
                 if (result[0].otpstatus == 'true') {
                     const transaction = await sequelize.transaction();
                     Users.update({isCandidate: true, isRecuiter: false,deviceToken:req.body.deviceToken}, {where: {email: req.body.email}})
