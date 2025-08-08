@@ -160,6 +160,7 @@ router.post('/getCandiateMatchedDetails', async function (req, res, next) {
     }
     try {
         const userData = await Users.findOne({ where: { email: userEmail } })
+        console.log('userData.isCandidate',userData.isCandidate)
         let selctedData = []
         if (userData.isCandidate) {
             const transaction = await sequelize.transaction();
@@ -199,8 +200,30 @@ const dataMatchedCandidateRecuiter = []
             }
             MatchedDataDetails.push({ matchedData: selctedData[i], userData: users,visible:visible,matched:matched  })
         }
+
+        //console.log(dataMatchedCandidateRecuiter)
+        const newModifiedArray = []
+        MatchedDataDetails.forEach(data=>{
+            const dataCopy = {
+                matchedData:data.matchedData.dataValues,
+                userData: data.userData.dataValues,
+                visible: data.visible,
+                matched: data.matched 
+            }
+
+            const count = dataMatchedCandidateRecuiter.filter(item => item === `${data.matchedData.recruiterEmail}_${data.matchedData.candidateEmail}`).length;
+            //
+            if(count === 2){
+                console.log('.........ewwe',dataCopy.matched)
+                dataCopy['matched'] = true
+                
+            }
+            
+            newModifiedArray.push(dataCopy)
+        })
+        
        
-        res.status(200).json({ success: true, MatchedDataDetails });
+        res.status(200).json({ success: true, MatchedDataDetails:newModifiedArray });
     }
     catch (err) {
         
