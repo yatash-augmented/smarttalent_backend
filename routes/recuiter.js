@@ -76,19 +76,19 @@ router.post('/appleLogin', async (req, res) => {
            
 
         } else {
-            res.status(400).json({ success: false, message: 'The email you entered is incorrect. Please try again.' });
+            res.status(400).json({ success: false, message: "L'adresse e-mail que vous avez saisie n'est pas enregistrée. Veuillez d'abord vous inscrire." });
         }
     });
   } catch (error) {
     console.error('Google auth error:', error);
-    res.status(401).json({ success: false, message: 'Invalid Google ID Token' });
+    res.status(401).json({ success: false, message: 'Invalid Apple ID Token' });
   }
 });
 
 
 router.post('/googleLogin', async (req, res) => {
   const { idToken } = req.body;
-
+   console.log(idToken)
   try {
     const userData = await verifyGoogleToken(idToken);
 
@@ -109,7 +109,7 @@ router.post('/googleLogin', async (req, res) => {
            
 
         } else {
-            res.status(400).json({ success: false, message: 'The email you entered is incorrect. Please try again.' });
+            res.status(400).json({ success: false, message: "L'adresse e-mail que vous avez saisie n'est pas enregistrée. Veuillez d'abord vous inscrire." });
         }
     });
   } catch (error) {
