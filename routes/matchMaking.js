@@ -174,6 +174,7 @@ router.post('/getCandiateMatchedDetails', async function (req, res, next) {
         }
 const dataMatchedCandidateRecuiter = []
         const MatchedDataDetails = []
+        console.log('......',selctedData)
         for (let i = 0; i < selctedData.length; i++) {
             let matched = false
             if(dataMatchedCandidateRecuiter.indexOf(`${selctedData[i].recruiterEmail}_${selctedData[i].candidateEmail}`)>-1){
@@ -202,11 +203,13 @@ const dataMatchedCandidateRecuiter = []
         }
 
         //console.log(dataMatchedCandidateRecuiter)
-        const newModifiedArray = []
+         const newModifiedArray = []
+        try{
+       
         MatchedDataDetails.forEach(data=>{
             const dataCopy = {
-                matchedData:data.matchedData.dataValues,
-                userData: data.userData.dataValues,
+                matchedData:data.matchedData?.dataValues,
+                userData: data.userData?.dataValues,
                 visible: data.visible,
                 matched: data.matched 
             }
@@ -221,7 +224,10 @@ const dataMatchedCandidateRecuiter = []
             
             newModifiedArray.push(dataCopy)
         })
-        
+    }
+    catch(e){
+        console.log(e)
+    }
        
         res.status(200).json({ success: true, MatchedDataDetails:newModifiedArray });
     }

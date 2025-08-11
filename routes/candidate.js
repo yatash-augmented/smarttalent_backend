@@ -362,7 +362,8 @@ router.post('/createprofile', function (req, res, next) {
 /* POST Get candidate profile. */
 router.post('/getprofile', function (req, res, next) {
    // CVResult.saveCandidateChatGpt(req.body.email)
-    const sql2 = "Select * from candidatedata where email = ?";
+   const sql2 = "SELECT candidatedata.*, users.password FROM candidatedata JOIN users ON candidatedata.email = users.email WHERE candidatedata.email = ?";
+   // const sql2 = "Select * from candidatedata where email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
     con.query(sql2, [req.body.email], function (err, result) {
         if (err) {

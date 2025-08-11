@@ -440,7 +440,7 @@ router.post('/createprofile', function (req, res, next) {
 router.post('/getprofile', function (req, res, next) {
     
    // CVResult.getJobPostProfile(req.body.email)
-    const sql2 = "Select * from recuiterdata where email = ?";
+    const sql2 = "SELECT recuiterdata.*, users.password FROM recuiterdata JOIN users ON recuiterdata.email = users.email WHERE recuiterdata.email = ?";
     // const sql2 = "Select * from candidatedata where email = ? limit 1";
     con.query(sql2, [req.body.email], async function (err, result) {
         if (err) {
